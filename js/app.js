@@ -10,6 +10,8 @@ let drawing = false, rightBtn = false, panning = false;
 let dragX0 = 0, dragY0 = 0, dragX1 = 0, dragY1 = 0, dragActive = false;
 let polyPts = [], spaceDown = false, shiftDown = false;
 let lastPanX = 0, lastPanY = 0;
+let hoverX = -1, hoverY = -1;
+let grabMarquee = null;   /* {x0,y0,x1,y1} while dragging Grab Brush */
 let previewPlaying = false, previewTimer = null, previewIdx = 0;
 
 const TOOLS = [
@@ -63,7 +65,10 @@ function refreshTools() {
     b.className = 'tool' + (eng.tool === t.id ? ' active' : '');
     b.textContent = t.name;
     b.title = `${t.name} (${t.key})`;
-    b.onclick = () => { eng.tool = t.id; polyPts = []; refreshTools(); render(); };
+    b.onclick = () => {
+      eng.tool = t.id; polyPts = []; grabMarquee = null; refreshTools(); render();
+      if (t.id === 'brush') toast('Grab Brush: drag a rectangle to select, then click to stamp');
+    };
     box.appendChild(b);
   }
   $('chkAspect').checked = eng.aspect;
@@ -101,12 +106,10 @@ function render() {
   canvas.style.top = camY + 'px';
   const f = eng.current;
   ctx.putImageData(new ImageData(E.renderRGBA(f.pix, f.w, f.h, eng.pal), f.w, f.h), 0, 0);
-  const ov = $('overlay');
-  if (ov) {
-    ov.style.width = dispW() + 'px'; ov.style.height = dispH() + 'px';
-    ov.style.left = camX + 'px'; ov.style.top = camY + 'px';
-    drawOverlay();
-  }
+  const ov = ensureOverlay();
+  ov.style.width = dispW() + 'px'; ov.style.height = dispH() + 'px';
+  ov.style.left = camX + 'px'; ov.style.top = camY + 'px';
+  drawOverlay();
   $('zoomLabel').textContent = `Zoom ${zoom.toFixed(1)}×`;
   refreshFrameLabel();
   $('undoInfo').textContent = `Undo: ${eng.undoStack.length}  Redo: ${eng.redoStack.length}  Frame: ${eng.w}×${eng.h}`;
@@ -116,10 +119,12 @@ function ensureOverlay() {
   if (!ov) {
     ov = document.createElement('canvas');
     ov.id = 'overlay';
-    ov.width = 1280; ov.height = 800;
-    ov.style.cssText = 'position:absolute;pointer-events:none;image-rendering:pixelated';
+    ov.style.cssText = 'position:absolute;pointer-events:none;image-rendering:pixelated;z-index:2';
     $('viewport').appendChild(ov);
   }
+  const vp = $('viewport');
+  const nw = Math.max(1280, vp.clientWidth), nh = Math.max(800, vp.clientHeight);
+  if (ov.width !== nw || ov.height !== nh) { ov.width = nw; ov.height = nh; }
   return ov;
 }
 function drawOverlay() {
@@ -161,6 +166,43 @@ function drawOverlay() {
     octx.moveTo(polyPts[0][0] + 0.5, polyPts[0][1] + 0.5);
     for (let i = 1; i < polyPts.length; i++) octx.lineTo(polyPts[i][0] + 0.5, polyPts[i][1] + 0.5);
     octx.stroke();
+  }
+  /* Grab Brush marquee while dragging */
+  if (grabMarquee) {
+    const ax = Math.min(grabMarquee.x0, grabMarquee.x1), ay = Math.min(grabMarquee.y0, grabMarquee.y1);
+    const bw = Math.abs(grabMarquee.x1 - grabMarquee.x0) + 1;
+    const bh = Math.abs(grabMarquee.y1 - grabMarquee.y0) + 1;
+    octx.fillStyle = 'rgba(112,192,255,.18)';
+    octx.fillRect(ax, ay, bw, bh);
+    octx.strokeStyle = '#fff';
+    octx.lineWidth = 1 / zoom;
+    octx.setLineDash([4 / zoom, 3 / zoom]);
+    octx.strokeRect(ax, ay, bw, bh);
+    octx.setLineDash([]);
+    /* corner handles */
+    octx.fillStyle = '#ffb84d';
+    for (const [cx, cy] of [[ax,ay],[ax+bw,ay],[ax,ay+bh],[ax+bw,ay+bh]])
+      octx.fillRect(cx - 1.5/zoom, cy - 1.5/zoom, 3/zoom, 3/zoom);
+    const label = `${bw}×${bh}`;
+    octx.font = `${Math.max(9, 11/zoom)}px monospace`;
+    const tw = octx.measureText(label).width;
+    octx.fillStyle = 'rgba(16,19,28,.85)';
+    octx.fillRect(ax, Math.max(0, ay - 14/zoom), tw + 8/zoom, 13/zoom);
+    octx.fillStyle = '#ffb84d';
+    octx.fillText(label, ax + 4/zoom, Math.max(10/zoom, ay - 3/zoom));
+  }
+  /* Brush preview ghost when a custom brush is active */
+  if (!grabMarquee && eng.brush && hoverX >= 0 && hoverY >= 0 &&
+      (eng.tool === 'brush' || ['draw','dot','line','rect','circle','ellipse','poly'].includes(eng.tool))) {
+    const b = eng.brush, ox = hoverX - (b.w >> 1), oy = hoverY - (b.h >> 1);
+    const c = eng.pal[eng.fg] || [255,255,255];
+    octx.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},.55)`;
+    octx.strokeStyle = 'rgba(255,184,77,.85)';
+    octx.lineWidth = 1 / zoom;
+    for (let by = 0; by < b.h; by++)
+      for (let bx = 0; bx < b.w; bx++)
+        if (b.bits[by * b.w + bx]) octx.fillRect(ox + bx, oy + by, 1, 1);
+    octx.strokeRect(ox, oy, b.w, b.h);
   }
   octx.restore();
   /* Onion skin: previous frame at 50% under the canvas is drawn via CSS instead */
@@ -214,7 +256,12 @@ function startDraw(x, y, right) {
   const col = right ? eng.bk : eng.fg;
   eng.begin();
   if (eng.tool === 'fill') { eng.fillAt(x, y, col, false); return false; }
-  if (eng.tool === 'brush') { eng.grabBrush(x, y, x, y); eng.brushSize = 1; return false; }
+  if (eng.tool === 'brush') {
+    /* Dragging grabs a rectangle; a click stamps the current custom brush */
+    dragActive = true; dragX0 = dragX1 = x; dragY0 = dragY1 = y;
+    grabMarquee = { x0: x, y0: y, x1: x, y1: y };
+    return true;
+  }
   if (eng.tool === 'text') {
     const txt = prompt('Text to draw:');
     if (txt) {
@@ -520,26 +567,48 @@ function initUI() {
     }
     const p = screenToCanvas(e.clientX - $('viewport').getBoundingClientRect().left,
                              e.clientY - $('viewport').getBoundingClientRect().top);
-    if (!drawing || !p.inside) return;
+    hoverX = p.inside ? p.x : -1; hoverY = p.inside ? p.y : -1;
+    if (!drawing) { if (eng.brush) render(); return; }
+    if (!p.inside) return;
     if (dragActive) {
       let x = p.x, y = p.y;
       if (shiftDown) { if (Math.abs(x - dragX0) > Math.abs(y - dragY0)) y = dragY0; else x = dragX0; }
+      if (eng.tool === 'brush' && shiftDown) {
+        const s = Math.max(Math.abs(x - dragX0), Math.abs(y - dragY0));
+        x = dragX0 + Math.sign(x - dragX0 || 1) * s;
+        y = dragY0 + Math.sign(y - dragY0 || 1) * s;
+      }
       dragX1 = x; dragY1 = y;
+      if (grabMarquee) { grabMarquee.x1 = x; grabMarquee.y1 = y; }
       if (eng.tool === 'draw' || eng.tool === 'dot') {
         eng.line(dragX0, dragY0, x, y, rightBtn ? eng.bk : eng.fg, 1);
         dragX0 = x; dragY0 = y;
       }
       render();
-    } else if (eng.tool === 'brush' && e.buttons) {
-      const a = Math.min(dragX0, p.x), b = Math.max(dragX0, p.x);
-      const c = Math.min(dragY0, p.y), d = Math.max(dragY0, p.y);
-      if (b - a > 2 || d - c > 2) { eng.grabBrush(a, c, b, d); toast('Brush grabbed'); }
-      render();
     }
   });
+  $('viewport').addEventListener('pointerleave', () => { hoverX = hoverY = -1; if (eng.brush) render(); });
   function endDraw() {
     if (!drawing) return;
     drawing = false; panning = false;
+    if (eng.tool === 'brush') {
+      if (grabMarquee) {
+        const ax = Math.min(grabMarquee.x0, grabMarquee.x1), bx = Math.max(grabMarquee.x0, grabMarquee.x1);
+        const ay = Math.min(grabMarquee.y0, grabMarquee.y1), by = Math.max(grabMarquee.y0, grabMarquee.y1);
+        if (bx - ax >= 1 || by - ay >= 1) {
+          const b = eng.grabBrush(ax, ay, bx, by);
+          eng.brushSize = 1; $('brushSize').value = '1'; $('sizeOut').textContent = '1';
+          $('brushSel').value = 'custom';
+          toast(`Brush grabbed: ${b.w}×${b.h} — click or paint to stamp`);
+        } else if (eng.brush) {
+          /* Click without drag stamps the grabbed brush */
+          eng.begin(); eng.stamp(grabMarquee.x0, grabMarquee.y0, rightBtn ? eng.bk : eng.fg); eng.commit();
+        } else {
+          toast('Drag a rectangle to grab a brush');
+        }
+      }
+      grabMarquee = null; dragActive = false; render(); return;
+    }
     if (dragActive && ['line','rect','circle','ellipse'].includes(eng.tool)) {
       const filled = eng.tool !== 'line' && (shiftDown || false);
       drawShape(dragX0, dragY0, dragX1, dragY1, rightBtn, filled);
@@ -577,7 +646,11 @@ function initUI() {
     if (e.ctrlKey || e.metaKey) return;
     const map = { S:'dot', D:'draw', V:'line', Q:'curve', F:'fill', R:'rect',
                   C:'circle', E:'ellipse', W:'poly', B:'brush', T:'text' };
-    if (map[K]) { eng.tool = map[K]; polyPts = []; refreshTools(); render(); return; }
+    if (map[K]) {
+      eng.tool = map[K]; polyPts = []; grabMarquee = null; refreshTools(); render();
+      if (map[K] === 'brush') toast('Grab Brush: drag a rectangle to select, then click to stamp');
+      return;
+    }
     if (k === '[') { eng.fg = (eng.fg + eng.pal.length - 1) % eng.pal.length; refreshPalette(); return; }
     if (k === ']') { eng.fg = (eng.fg + 1) % eng.pal.length; refreshPalette(); return; }
     if (k === '+' || k === '=') { eng.brushSize = Math.min(16, eng.brushSize + 1); $('brushSize').value = eng.brushSize; $('sizeOut').textContent = eng.brushSize; return; }
