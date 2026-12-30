@@ -5,8 +5,6 @@ const D = window.LA_DATA, E = window.LAEngine;
 const eng = new E.Engine();
 const $ = id => document.getElementById(id);
 const canvas = $('canvas'), ctx = canvas.getContext('2d');
-const shapePreview = document.createElement('canvas');
-const shapePreviewCtx = shapePreview.getContext('2d');
 let zoom = 3, camX = 0, camY = 0;
 let drawing = false, rightBtn = false, panning = false;
 let dragX0 = 0, dragY0 = 0, dragX1 = 0, dragY1 = 0, dragActive = false;
@@ -137,6 +135,11 @@ function ensureOverlay() {
   if (ov.width !== nw || ov.height !== nh) { ov.width = nw; ov.height = nh; }
   return ov;
 }
+function redrawDragShape() {
+  if (!eng.before) return;
+  eng.current.pix.set(eng.before.pix);
+  drawShape(dragX0, dragY0, dragX1, dragY1, rightBtn, eng.filled || shiftDown);
+}
 function drawOverlay() {
   const ov = ensureOverlay(), octx = ov.getContext('2d');
   octx.clearRect(0, 0, ov.width, ov.height);
@@ -152,44 +155,16 @@ function drawOverlay() {
     }
   }
   if (dragActive && (eng.tool === 'line' || eng.tool === 'rect' || eng.tool === 'circle' || eng.tool === 'ellipse')) {
-    /* Preview by drawing the exact shape onto a temporary frame, then overlay only
-       the pixels that changed — guarantees preview matches the committed result. */
-    const orig = eng.current;
-    const tmp = { w: orig.w, h: orig.h, pix: new Uint8Array(orig.pix) };
-    eng.frames[eng.frame] = tmp;
-    try { drawShape(dragX0, dragY0, dragX1, dragY1, rightBtn, eng.filled || shiftDown); }
-    finally { eng.frames[eng.frame] = orig; }
-    if (shapePreview.width !== orig.w || shapePreview.height !== orig.h) {
-      shapePreview.width = orig.w; shapePreview.height = orig.h;
-    }
-    const img = shapePreviewCtx.createImageData(orig.w, orig.h);
-    const out = img.data, a = orig.pix, b = tmp.pix, pal = eng.pal;
-    let changed = 0;
-    for (let i = 0; i < a.length; i++) {
-      if (a[i] === b[i]) continue;
-      const c = pal[b[i]] || [0,0,0], o = i * 4;
-      out[o] = c[0]; out[o+1] = c[1]; out[o+2] = c[2]; out[o+3] = 220;
-      changed++;
-    }
-    if (changed) {
-      shapePreviewCtx.putImageData(img, 0, 0);
-      octx.drawImage(shapePreview, 0, 0);
-    }
-    /* Thin dashed boundary so the shape extent stays clear */
-    const col = eng.pal[rightBtn ? eng.bk : eng.fg] || [255,255,255];
-    octx.strokeStyle = changed ? 'rgba(255,255,255,.75)' : `rgb(${col[0]},${col[1]},${col[2]})`;
+    /* The shape is drawn directly into the real frame during pointermove, so the
+       live view already IS the final result. Only a subtle dashed extent outline here. */
+    octx.strokeStyle = 'rgba(255,255,255,.65)';
     octx.setLineDash([3 / zoom, 2 / zoom]);
     octx.lineWidth = 1 / zoom;
-    if (eng.tool === 'line') {
-      let ex = dragX1, ey = dragY1;
-      if (shiftDown) { if (Math.abs(ex - dragX0) > Math.abs(ey - dragY0)) ey = dragY0; else ex = dragX0; }
-      octx.beginPath(); octx.moveTo(dragX0 + 0.5, dragY0 + 0.5); octx.lineTo(ex + 0.5, ey + 0.5); octx.stroke();
-    } else if (eng.tool === 'rect') {
+    if (eng.tool === 'rect') {
       let ex = dragX1, ey = dragY1;
       if (shiftDown) { const s = Math.max(Math.abs(ex - dragX0), Math.abs(ey - dragY0)); ex = dragX0 + Math.sign(ex - dragX0 || 1) * s; ey = dragY0 + Math.sign(ey - dragY0 || 1) * s; }
-      const ax = Math.min(dragX0, ex), ay = Math.min(dragY0, ey);
-      octx.strokeRect(ax, ay, Math.abs(ex - dragX0), Math.abs(ey - dragY0));
-    } else {
+      octx.strokeRect(Math.min(dragX0, ex), Math.min(dragY0, ey), Math.abs(ex - dragX0), Math.abs(ey - dragY0));
+    } else if (eng.tool === 'circle' || eng.tool === 'ellipse') {
       const cx = dragX0, cy = dragY0;
       const rx = eng.tool === 'circle' ? Math.hypot(dragX1 - cx, dragY1 - cy) : Math.max(1, Math.abs(dragX1 - cx));
       const ry = eng.tool === 'circle' ? rx : Math.max(1, Math.abs(dragY1 - cy));
@@ -621,7 +596,10 @@ function initUI() {
     rightBtn = e.button === 2;
     drawing = true;
     $('viewport').setPointerCapture(e.pointerId);
-    if (startDraw(p.x, p.y, rightBtn)) { dragActive = true; dragX0 = dragX1 = p.x; dragY0 = dragY1 = p.y; }
+    if (startDraw(p.x, p.y, rightBtn)) {
+      dragActive = true; dragX0 = dragX1 = p.x; dragY0 = dragY1 = p.y;
+      if (['line','rect','circle','ellipse'].includes(eng.tool)) redrawDragShape();
+    }
     render();
   });
   $('viewport').addEventListener('pointermove', e => {
@@ -648,6 +626,8 @@ function initUI() {
       if (eng.tool === 'draw' || eng.tool === 'dot') {
         eng.line(dragX0, dragY0, x, y, rightBtn ? eng.bk : eng.fg, 1);
         dragX0 = x; dragY0 = y;
+      } else if (['line','rect','circle','ellipse'].includes(eng.tool)) {
+        redrawDragShape();
       }
       render();
     }
@@ -676,8 +656,7 @@ function initUI() {
       grabMarquee = null; dragActive = false; render(); return;
     }
     if (dragActive && ['line','rect','circle','ellipse'].includes(eng.tool)) {
-      const filled = eng.tool !== 'line' && (eng.filled || shiftDown);
-      drawShape(dragX0, dragY0, dragX1, dragY1, rightBtn, filled);
+      redrawDragShape();
     }
     dragActive = false;
     eng.commit();
