@@ -10,7 +10,6 @@ let drawing = false, rightBtn = false, panning = false;
 let dragX0 = 0, dragY0 = 0, dragX1 = 0, dragY1 = 0, dragActive = false;
 let polyPts = [], spaceDown = false, shiftDown = false;
 let lastPanX = 0, lastPanY = 0;
-let hoverX = -1, hoverY = -1;
 let grabMarquee = null;   /* {x0,y0,x1,y1} while dragging Grab Brush */
 let previewPlaying = false, previewTimer = null, previewIdx = 0;
 
@@ -154,24 +153,6 @@ function drawOverlay() {
       octx.beginPath(); octx.moveTo(0, y + 0.5/zoom); octx.lineTo(eng.w, y + 0.5/zoom); octx.stroke();
     }
   }
-  if (dragActive && (eng.tool === 'line' || eng.tool === 'rect' || eng.tool === 'circle' || eng.tool === 'ellipse')) {
-    /* The shape is drawn directly into the real frame during pointermove, so the
-       live view already IS the final result. Only a subtle dashed extent outline here. */
-    octx.strokeStyle = 'rgba(255,255,255,.65)';
-    octx.setLineDash([3 / zoom, 2 / zoom]);
-    octx.lineWidth = 1 / zoom;
-    if (eng.tool === 'rect') {
-      let ex = dragX1, ey = dragY1;
-      if (shiftDown) { const s = Math.max(Math.abs(ex - dragX0), Math.abs(ey - dragY0)); ex = dragX0 + Math.sign(ex - dragX0 || 1) * s; ey = dragY0 + Math.sign(ey - dragY0 || 1) * s; }
-      octx.strokeRect(Math.min(dragX0, ex), Math.min(dragY0, ey), Math.abs(ex - dragX0), Math.abs(ey - dragY0));
-    } else if (eng.tool === 'circle' || eng.tool === 'ellipse') {
-      const cx = dragX0, cy = dragY0;
-      const rx = eng.tool === 'circle' ? Math.hypot(dragX1 - cx, dragY1 - cy) : Math.max(1, Math.abs(dragX1 - cx));
-      const ry = eng.tool === 'circle' ? rx : Math.max(1, Math.abs(dragY1 - cy));
-      octx.beginPath(); octx.ellipse(cx + 0.5, cy + 0.5, Math.max(1, rx), Math.max(1, ry), 0, 0, Math.PI * 2); octx.stroke();
-    }
-    octx.setLineDash([]);
-  }
   if (polyPts.length) {
     octx.strokeStyle = '#ff0'; octx.lineWidth = 1 / zoom;
     octx.beginPath();
@@ -202,19 +183,6 @@ function drawOverlay() {
     octx.fillRect(ax, Math.max(0, ay - 14/zoom), tw + 8/zoom, 13/zoom);
     octx.fillStyle = '#ffb84d';
     octx.fillText(label, ax + 4/zoom, Math.max(10/zoom, ay - 3/zoom));
-  }
-  /* Brush preview ghost when a custom brush is active */
-  if (!grabMarquee && eng.brush && hoverX >= 0 && hoverY >= 0 &&
-      (eng.tool === 'brush' || ['draw','dot','line','rect','circle','ellipse','poly'].includes(eng.tool))) {
-    const b = eng.brush, ox = hoverX - (b.w >> 1), oy = hoverY - (b.h >> 1);
-    const c = eng.pal[eng.fg] || [255,255,255];
-    octx.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},.55)`;
-    octx.strokeStyle = 'rgba(255,184,77,.85)';
-    octx.lineWidth = 1 / zoom;
-    for (let by = 0; by < b.h; by++)
-      for (let bx = 0; bx < b.w; bx++)
-        if (b.bits[by * b.w + bx]) octx.fillRect(ox + bx, oy + by, 1, 1);
-    octx.strokeRect(ox, oy, b.w, b.h);
   }
   octx.restore();
   /* Onion skin: previous frame at 50% under the canvas is drawn via CSS instead */
@@ -609,9 +577,7 @@ function initUI() {
     }
     const v = pointerToViewport(e);
     const p = screenToCanvas(v.x, v.y);
-    const prevX = hoverX, prevY = hoverY;
-    hoverX = p.inside ? p.x : -1; hoverY = p.inside ? p.y : -1;
-    if (!drawing) { if (hoverX !== prevX || hoverY !== prevY || eng.brush) render(); return; }
+    if (!drawing) return;
     if (!p.inside) return;
     if (dragActive) {
       let x = p.x, y = p.y;
@@ -632,7 +598,6 @@ function initUI() {
       render();
     }
   });
-  $('viewport').addEventListener('pointerleave', () => { hoverX = hoverY = -1; if (eng.brush) render(); });
   function endDraw() {
     panning = false;
     if (!drawing) return;
