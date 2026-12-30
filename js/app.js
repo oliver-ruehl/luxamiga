@@ -141,14 +141,12 @@ function redrawDragShape() {
 }
 function curveControlFromCursor(cx, cy) {
   const p0 = curvePts[0], p2 = curvePts[1];
-  const dx = p2[0] - p0[0], dy = p2[1] - p0[1];
-  const len = Math.hypot(dx, dy) || 1;
   const mx = (p0[0] + p2[0]) / 2, my = (p0[1] + p2[1]) / 2;
-  /* perpendicular distance of cursor from the straight chord */
-  let h = ((cx - mx) * (-dy) + (cy - my) * dx) / len;
-  h = Math.max(-len, Math.min(len, h));
-  /* control offset = 2h so the curve's apex passes through the cursor height */
-  return [mx + (-dy / len) * 2 * h, my + (dx / len) * 2 * h];
+  /* Control point moves in the exact direction of the cursor from the chord
+     midpoint, so dragging anywhere bends the curve toward that direction. */
+  const lim = Math.max(eng.w, eng.h);
+  const clamp = v => Math.max(-lim, Math.min(lim, v));
+  return [mx + clamp(2 * (cx - mx)), my + clamp(2 * (cy - my))];
 }
 function redrawCurvePreview(col) {
   if (!eng.before || curvePts.length !== 2) return;
