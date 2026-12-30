@@ -670,8 +670,7 @@ class Engine {
       if (cur !== target && !(altBgOnly && cur === this.fg)) continue;
       let c = col;
       if (this.fillType === 'pattern') {
-        const u = x % 8, v = y % 8;
-        c = ((pat[v] >> (7 - u)) & 1) ? this.fg : this.bk;
+        c = ((pat[y % 8] >> (7 - (x % 8))) & 1) ? this.fg : this.bk;
       } else if (this.fillType.startsWith('gradient')) {
         let t;
         if (this.fillType === 'gradient-circular') {

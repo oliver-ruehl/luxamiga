@@ -83,7 +83,8 @@ function refreshPatterns() {
     const b = document.createElement('button');
     b.className = 'pat' + (i === eng.pattern ? ' active' : '');
     const rows = D.PATTERNS[i];
-    b.innerHTML = rows.map(row => row.map(v => `<i style="background:${v ? '#fff' : '#333'}"></i>`).join('')).join('');
+    b.innerHTML = rows.map(byte => Array.from({length:8}, (_, k) =>
+      `<i style="background:${(byte >> (7 - k)) & 1 ? '#fff' : '#333'}"></i>`).join('')).join('');
     b.title = 'Pattern ' + (i + 1);
     b.onclick = () => { eng.pattern = i; refreshPatterns(); };
     box.appendChild(b);

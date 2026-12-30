@@ -54,7 +54,6 @@ function bayerMatrix(n) { return n === 2 ? BAYER2 : n === 4 ? BAYER4 : BAYER8; }
 
 function convert() {
   if (!srcImg) return;
-  const mode = $('mode').value;
   const palSel = $('palette').value;
   const pal = palSel === 'custom' ? parseCustomPalette($('customPal').value) : paletteFor(palSel);
   const metric = $('metric').value;
@@ -164,6 +163,9 @@ function init() {
   $('file').onchange = e => loadFile(e.target.files[0]);
   for (const id of ['mode','metric','dither','bright','contrast','sat','smooth','fit']) {
     $(id).addEventListener('input', convert);
+  }
+  for (const id of ['bright','contrast','sat']) {
+    $(id).addEventListener('input', () => { $(id + 'Out').textContent = $(id).value; });
   }
   $('customPal').addEventListener('input', convert);
   $('btnIFF').onclick = () => {
