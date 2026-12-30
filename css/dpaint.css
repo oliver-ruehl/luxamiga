@@ -1,209 +1,201 @@
-/* Luxamiga — Deluxe Paint III / Amiga Workbench 1.3 skin
- * Classic striped Workbench title bars, grey beveled gadgets, hard shadows.
- * Loaded alongside style.css; active when <body class="skin-dpaint">.
+/* Luxamiga — authentic Deluxe Paint I (Amiga, 1986) skin
+ * Pure black & white pixel UI: 1px hard borders, white panels,
+ * striped-free top menu bar, black gutter, right tool column + colour ramp.
+ * Active when <body class="skin-dpaint">.
  */
 body.skin-dpaint{
-  --bg:#9a9a9a; --panel:#c0c0c0; --line:#000; --ink:#000;
-  --muted:#333; --accent:#0000aa; --accent2:#ff8800;
+  --bg:#fff; --panel:#fff; --line:#000; --ink:#000; --muted:#000;
+  --accent:#000; --accent2:#000;
   font-family:"Courier New",monospace;
   font-weight:700;
-  background:#a8a8a8;
+  background:#fff;
+  color:#000;
 }
-/* Workbench striped title bar on the sidebar header */
+/* ---- Top menu bar: File Pict Mode Brush Color Pref ---- */
+#dpaintMenu{display:none}
+body.skin-dpaint #dpaintMenu{
+  display:flex;align-items:stretch;height:24px;
+  background:#fff;border-bottom:2px solid #000;
+  font-family:"Courier New",monospace;font-weight:700;font-size:15px;
+  letter-spacing:1px;line-height:22px;padding-left:4px;
+}
+body.skin-dpaint #dpaintMenu .dp-menu{
+  padding:0 14px;border-right:1px solid #000;cursor:default;white-space:nowrap;
+}
+body.skin-dpaint #dpaintMenu .dp-menu:first-child{padding-left:8px}
+body.skin-dpaint #dpaintMenu .dp-menu-spacer{flex:1}
+body.skin-dpaint #dpaintMenu .skin-toggle{
+  font-size:11px;height:20px;align-self:center;margin-right:4px;
+  padding:1px 6px;letter-spacing:0;
+}
+/* In DPaint skin the toolbar toggle belongs in the top menu bar */
+body.skin-dpaint #toolbar .skin-toggle{display:none}
+/* ---- Left panel = Deluxe Paint file/I/O panel ---- */
 body.skin-dpaint #panel{
-  background:#c0c0c0;
-  border-right:2px solid #000;
-  box-shadow:inset 2px 2px 0 #fff, inset -2px -2px 0 #555;
-  padding:0;
+  width:200px;flex:none;
+  background:#fff;border-right:2px solid #000;
+  box-shadow:none;padding:4px;overflow-y:auto;
+  font-size:12px;line-height:1.25;
 }
 body.skin-dpaint .brandhead{
-  position:relative;
-  padding:8px 10px 8px 12px;
-  background:repeating-linear-gradient(to bottom,
-    #e8e8e8 0px,#e8e8e8 1px,#000 1px,#000 2px,#fff 2px,#fff 3px,#b0b0b0 3px,#b0b0b0 4px);
-  border-bottom:2px solid #000;
+  display:block;padding:0;margin-bottom:4px;
+  background:none;border:none;
 }
 body.skin-dpaint .brandhead h1{
-  display:inline-block;
-  background:#c0c0c0;
-  padding:2px 8px;
-  border:2px solid #000;
-  box-shadow:2px 2px 0 #555;
-  font-family:"Courier New",monospace;
-  font-size:20px;
-  letter-spacing:2px;
-  text-transform:uppercase;
+  display:block;background:#000;color:#fff;
+  font-size:12px;letter-spacing:0;padding:2px 4px;
+  border:1px solid #000;text-transform:uppercase;white-space:nowrap;
 }
-body.skin-dpaint .brandhead h1 span{color:#0000aa}
+body.skin-dpaint .brandhead h1 span{color:#ff0}
+body.skin-dpaint .donate-heart{
+  position:fixed;right:88px;top:2px;z-index:30;
+  width:20px;height:20px;background:#fff;color:#f00;
+  border:1px solid #000;border-radius:0;box-shadow:none;padding:0;
+}
+body.skin-dpaint .donate-heart svg{width:13px;height:13px}
+body.skin-dpaint .donate-heart[aria-expanded="true"]{background:#000;color:#fff}
 body.skin-dpaint .tagline{
-  margin:0;
-  padding:6px 10px;
-  background:#c0c0c0;
-  color:#000;
-  border-bottom:1px solid #555;
-  font-size:10px;
-  letter-spacing:0;
+  display:block;margin:0 0 4px;padding:2px 3px;
+  background:#fff;border:1px solid #000;color:#000;
+  font-size:9px;letter-spacing:0;text-transform:none;
 }
-body.skin-dpaint #panel > *:not(.brandhead):not(.tagline){margin-left:10px;margin-right:10px}
-/* Chunky Workbench 3D gadget buttons */
+body.skin-dpaint #panel > *:not(.brandhead){margin-left:0;margin-right:0}
+/* Hard 1px black boxes, no bevels, no rounded corners */
 body.skin-dpaint button,
 body.skin-dpaint select,
-body.skin-dpaint input[type=number],
-body.skin-dpaint .navlink{
-  font-family:"Courier New",monospace;
-  font-weight:700;
-  font-size:11px;
-  border-radius:0;
-  background:#c0c0c0;
-  color:#000;
-  border:2px solid;
-  border-color:#fff #555 #555 #fff;
-  box-shadow:inset 1px 1px 0 #e8e8e8, 2px 2px 0 #000;
-  padding:4px 5px;
+body.skin-dpaint .navlink,
+body.skin-dpaint input[type=number]{
+  font-family:"Courier New",monospace;font-weight:700;font-size:11px;
+  border:1px solid #000;border-radius:0;
+  background:#fff;color:#000;
+  box-shadow:1px 1px 0 #000;
+  padding:2px 4px;
 }
 body.skin-dpaint button:hover,
-body.skin-dpaint .navlink:hover{background:#d4d4d4}
+body.skin-dpaint .navlink:hover{background:#e8e8e8}
 body.skin-dpaint button:active{
-  border-color:#555 #fff #fff #555;
-  box-shadow:inset 1px 1px 0 #888;
-  transform:translate(1px,1px);
+  background:#000;color:#fff;box-shadow:none;transform:translate(1px,1px);
 }
 body.skin-dpaint button.active,
 body.skin-dpaint .tool.active,
 body.skin-dpaint .pat.active{
-  background:#0000aa; color:#fff;
-  border-color:#555 #fff #fff #555;
-  box-shadow:inset 1px 1px 0 #333;
+  background:#000;color:#fff;box-shadow:none;
 }
-body.skin-dpaint a.navlink{background:#ffcc00;color:#000;border-color:#fff #664400 #664400 #fff}
-body.skin-dpaint details{
-  border-top:2px solid #fff;
-  box-shadow:0 -1px 0 #555;
-  padding:6px 0;
-}
-body.skin-dpaint summary{
-  color:#000;
-  background:#a8a8a8;
-  padding:3px 6px;
-  border:2px solid;
-  border-color:#fff #555 #555 #fff;
-  font-family:"Courier New",monospace;
-  text-transform:uppercase;
-  letter-spacing:1px;
-}
-body.skin-dpaint .status{
-  background:#fff;
-  color:#000;
-  border:2px solid;
-  border-color:#555 #fff #fff #555;
-  font-family:"Courier New",monospace;
+body.skin-dpaint a.navlink{
+  display:block;text-align:center;background:#fff;color:#000;
+  padding:3px;border:1px solid #000;box-shadow:1px 1px 0 #000;
   font-size:11px;
-  box-shadow:none;
 }
-body.skin-dpaint .hint,body.skin-dpaint .info,body.skin-dpaint .tagline{color:#222}
-/* Palette as classic Deluxe Paint colour ramp */
-body.skin-dpaint .palette{
-  grid-template-columns:repeat(8,1fr);
-  gap:0;
-  background:#000;
-  border:2px solid;
-  border-color:#555 #fff #fff #555;
-  padding:2px;
+body.skin-dpaint .btn-row{gap:3px;margin-bottom:4px}
+body.skin-dpaint .btn-row button{font-size:10px;padding:2px 1px}
+body.skin-dpaint .status{
+  margin:4px 0;padding:3px 4px;
+  background:#fff;color:#000;border:1px solid #000;box-shadow:1px 1px 0 #000;
+  font-size:10px;min-height:0;
 }
-body.skin-dpaint .cswatch{
-  height:22px;
-  border:1px solid #000;
-  border-radius:0;
+body.skin-dpaint details{border-top:1px solid #000;padding:4px 0}
+body.skin-dpaint summary{
+  background:#000;color:#fff;padding:2px 4px;
+  font-family:"Courier New",monospace;font-weight:700;font-size:11px;
+  text-transform:uppercase;letter-spacing:1px;
 }
-body.skin-dpaint .cswatch.fg{outline:3px solid #fff;outline-offset:-2px}
-body.skin-dpaint .cswatch.bk{box-shadow:inset 0 0 0 3px #000}
-body.skin-dpaint .swatch{border:2px solid #000;border-radius:0}
-body.skin-dpaint .tools{grid-template-columns:repeat(2,1fr);gap:3px}
-body.skin-dpaint .tools .tool{text-transform:uppercase;letter-spacing:.5px}
-body.skin-dpaint .opts label,body.skin-dpaint .chk{color:#000}
-body.skin-dpaint input[type=checkbox]{accent-color:#0000aa}
-body.skin-dpaint input[type=range]{accent-color:#0000aa}
-body.skin-dpaint .patterns{
-  gap:2px;
-  background:#555;
-  border:2px solid;
-  border-color:#555 #fff #fff #555;
-  padding:2px;
-}
-body.skin-dpaint .pat{border:1px solid #000;border-radius:0;padding:1px}
-body.skin-dpaint .palrow label{color:#000}
-/* Toolbar: Workbench top bar with striped accent */
+body.skin-dpaint .hint,body.skin-dpaint .info{color:#000;font-size:10px}
+body.skin-dpaint .palrow label{color:#000;font-size:10px}
+body.skin-dpaint .opts label,body.skin-dpaint .chk{color:#000;font-size:10px}
+body.skin-dpaint input[type=checkbox]{accent-color:#000}
+body.skin-dpaint input[type=range]{accent-color:#000;height:12px}
+body.skin-dpaint .swatch{border:1px solid #000;border-radius:0;width:20px;height:16px}
+/* DPaint puts the palette + tool buttons on the right;
+ * the left panel keeps the tool option controls (Brush, Fill, Mode, etc.) */
+body.skin-dpaint #palette,
+body.skin-dpaint #tools{display:none}
+body.skin-dpaint .palrow:has(#paletteSel),
+body.skin-dpaint .palrow:has(#numColors),
+body.skin-dpaint .fgbk{display:none}
+body.skin-dpaint #patterns{display:grid}
+/* ---- Toolbar: compact white strip with 1px black rules ---- */
 body.skin-dpaint #toolbar{
-  background:#c0c0c0;
-  border-bottom:2px solid #000;
-  box-shadow:inset 0 2px 0 #fff, inset 0 -2px 0 #555;
-  padding:7px 10px;
+  background:#fff;border-bottom:2px solid #000;box-shadow:none;
+  padding:3px 6px;gap:3px;
 }
 body.skin-dpaint #frameLabel,body.skin-dpaint #zoomLabel,
-body.skin-dpaint #toolbar label{color:#000}
-/* Recessed canvas well with Amiga striped screen border */
+body.skin-dpaint #toolbar label{color:#000;font-size:11px}
+/* ---- Narrow black gutter + white work area (Deluxe Paint I) ---- */
 body.skin-dpaint #viewport{
-  background:repeating-conic-gradient(#888 0% 25%, #999 0% 50%) 50%/8px 8px;
-  box-shadow:inset 3px 3px 0 #555, inset -3px -3px 0 #fff;
+  background:#fff;
+  box-shadow:inset 10px 0 0 #000;
 }
 body.skin-dpaint #canvas,
 body.skin-dpaint #onionCanvas{
-  box-shadow:0 0 0 2px #000, 0 0 0 4px #e8e8e8, 0 0 0 6px #000;
+  box-shadow:0 0 0 1px #000;
 }
-/* Workbench modal window */
+/* ---- Right tool column + vertical colour ramp (DPaint signature) ---- */
+#dpaintRight{display:none}
+body.skin-dpaint #dpaintRight{
+  display:flex;flex-direction:column;
+  position:absolute;right:0;top:0;bottom:0;width:48px;
+  background:#fff;border-left:2px solid #000;
+  z-index:5;overflow-y:auto;
+}
+body.skin-dpaint #dpTools{
+  display:grid;grid-template-columns:1fr;gap:0;
+  border-bottom:2px solid #000;
+}
+body.skin-dpaint #dpTools .dp-btn{
+  width:46px;height:24px;padding:0;border:1px solid #000;
+  box-shadow:none;background:#fff;color:#000;
+  font-size:10px;text-align:center;line-height:22px;
+}
+body.skin-dpaint #dpTools .dp-btn.active{background:#000;color:#fff}
+body.skin-dpaint #dpPalette{
+  display:flex;flex-direction:column;gap:0;flex:1;
+}
+body.skin-dpaint #dpPalette .dp-col{
+  width:46px;min-height:8px;flex:1;border:1px solid #000;
+  border-bottom:none;padding:0;box-shadow:none;cursor:pointer;
+}
+body.skin-dpaint #dpPalette .dp-col:last-child{border-bottom:1px solid #000}
+body.skin-dpaint #dpPalette .dp-col.fg{box-shadow:inset 0 0 0 2px #fff}
+body.skin-dpaint #dpPalette .dp-col.bk{box-shadow:inset 0 0 0 2px #000}
+/* ---- Modals & popover: Deluxe Paint white boxes with hard shadows ---- */
 body.skin-dpaint .previewbox,
 body.skin-dpaint .paypal-slot{
-  background:#c0c0c0;
-  border:2px solid #000;
-  border-radius:0;
-  box-shadow:inset 2px 2px 0 #fff, inset -2px -2px 0 #555, 6px 6px 0 #000;
-  font-family:"Courier New",monospace;
-  color:#000;
+  background:#fff;border:2px solid #000;border-radius:0;
+  box-shadow:3px 3px 0 #000;
+  font-family:"Courier New",monospace;color:#000;
 }
 body.skin-dpaint .previewhead{
-  margin:-12px -12px 10px;
-  padding:6px 10px;
-  background:repeating-linear-gradient(to bottom,
-    #e8e8e8 0px,#e8e8e8 1px,#000 1px,#000 2px,#fff 2px,#fff 3px,#b0b0b0 3px,#b0b0b0 4px);
-  border-bottom:2px solid #000;
+  margin:-12px -12px 10px;padding:4px 8px;
+  background:#000;color:#fff;border-bottom:2px solid #000;
 }
-body.skin-dpaint .previewhead b{
-  background:#c0c0c0;padding:2px 8px;border:2px solid #000;text-transform:uppercase;
-}
-body.skin-dpaint .previewhead span{background:#c0c0c0;padding:2px 6px;color:#000}
+body.skin-dpaint .previewhead b,
+body.skin-dpaint .previewhead span{background:#000;color:#fff;padding:0 4px}
+body.skin-dpaint .previewhead .dp-winclose{background:#000;color:#fff}
 body.skin-dpaint .paypal-msg{color:#000}
-body.skin-dpaint .donate-heart{
-  border:2px solid;border-color:#fff #555 #555 #fff;border-radius:0;
-  background:#c0c0c0;color:#ff0000;box-shadow:2px 2px 0 #000;
-}
-body.skin-dpaint .donate-heart[aria-expanded="true"]{background:#0000aa;color:#fff}
-/* Converter page */
-body.skin-dpaint.conv{
-  background:#a8a8a8;
-  padding:0;
-}
+/* ---- Converter page: Deluxe Paint I style ---- */
+body.skin-dpaint.conv{background:#fff;padding:0}
 body.skin-dpaint .conv header{
-  margin:0 0 14px;
-  max-width:none;
-  padding:8px 16px;
-  background:repeating-linear-gradient(to bottom,
-    #e8e8e8 0px,#e8e8e8 1px,#000 1px,#000 2px,#fff 2px,#fff 3px,#b0b0b0 3px,#b0b0b0 4px);
-  border-bottom:2px solid #000;
+  margin:0 0 8px;max-width:none;padding:4px 8px;
+  background:#fff;border-bottom:2px solid #000;
 }
 body.skin-dpaint .conv header h1{
-  background:#c0c0c0;padding:2px 10px;border:2px solid #000;text-transform:uppercase;
+  display:inline-block;background:#000;color:#fff;padding:2px 8px;
+  font-size:16px;text-transform:uppercase;letter-spacing:1px;
 }
-body.skin-dpaint .conv-grid{margin:0 16px;max-width:none}
+body.skin-dpaint .conv header h1 span{color:#ff0}
+body.skin-dpaint .conv header .navlink{display:inline-block;width:auto;padding:2px 8px}
+body.skin-dpaint .conv header .donate-heart{position:static;display:inline-flex;vertical-align:middle}
+body.skin-dpaint .conv-grid{margin:0 8px;max-width:none;gap:8px}
 body.skin-dpaint .conv-panel,body.skin-dpaint .conv-preview{
-  background:#c0c0c0;border:2px solid #000;border-radius:0;
-  box-shadow:inset 2px 2px 0 #fff, inset -2px -2px 0 #555, 3px 3px 0 #000;
+  background:#fff;border:1px solid #000;border-radius:0;
+  box-shadow:2px 2px 0 #000;padding:8px;
 }
-body.skin-dpaint .conv-panel label{color:#000}
+body.skin-dpaint .conv-panel label{color:#000;font-size:11px}
 body.skin-dpaint .conv-panel input[type=file],
 body.skin-dpaint .conv-panel select,
 body.skin-dpaint .conv-panel textarea{
-  background:#fff;border:2px solid;border-color:#555 #fff #fff #555;border-radius:0;
+  background:#fff;border:1px solid #000;border-radius:0;
 }
-body.skin-dpaint #preview{border:2px solid #000;background:#000}
-body.skin-dpaint .conv-actions .primary{background:#0000aa;color:#fff}
-body.skin-dpaint #fileName{background:#fff;color:#000;border-color:#555 #fff #fff #555}
+body.skin-dpaint .conv-actions .primary{background:#000;color:#fff}
+body.skin-dpaint #preview{border:1px solid #000;background:#000}
+body.skin-dpaint #fileName{background:#fff;color:#000;border:1px solid #000}

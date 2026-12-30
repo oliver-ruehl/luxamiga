@@ -5,9 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Luxamiga — Amiga Pixel Studio</title>
 <link rel="stylesheet" href="css/style.css?v=2">
-<link rel="stylesheet" href="css/dpaint.css?v=1">
+<link rel="stylesheet" href="css/dpaint.css?v=4">
 </head>
 <body>
+<div id="dpaintMenu" aria-label="Deluxe Paint menu bar">
+  <span class="dp-menu">File</span><span class="dp-menu">Pict</span>
+  <span class="dp-menu">Mode</span><span class="dp-menu">Brush</span>
+  <span class="dp-menu">Color</span><span class="dp-menu">Pref</span>
+  <span class="dp-menu-spacer"></span>
+  <button class="skin-toggle" type="button" aria-pressed="false" title="Toggle Deluxe Paint / Modern interface">DPaint Skin</button>
+</div>
 <div id="app">
   <aside id="panel">
     <div class="brandhead">
@@ -131,7 +138,13 @@
       <button id="btnFit" title="Fit to viewport">Fit</button>
       <button class="skin-toggle" type="button" aria-pressed="false" title="Toggle Deluxe Paint / Modern interface">DPaint Skin</button>
     </div>
-    <div id="viewport"><canvas id="canvas" width="320" height="200"></canvas></div>
+    <div id="viewport">
+      <canvas id="canvas" width="320" height="200"></canvas>
+      <div id="dpaintRight" aria-label="Deluxe Paint tools and colours">
+        <div id="dpTools"></div>
+        <div id="dpPalette"></div>
+      </div>
+    </div>
   </main>
 </div>
 <input type="file" id="fileInput" accept="image/*,.iff,.ilbm,.anim" hidden>
@@ -151,8 +164,8 @@
 
 <script src="js/palettes.js?v=2"></script>
 <script src="js/engine.js?v=3"></script>
-<script src="js/app.js?v=5"></script>
+<script src="js/app.js?v=6"></script>
 <script src="js/donate.js?v=1"></script>
-<script src="js/skin.js?v=1"></script>
+<script src="js/skin.js?v=2"></script>
 </body>
 </html>

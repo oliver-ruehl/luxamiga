@@ -56,6 +56,7 @@ function refreshPalette() {
   $('bkSwatch').style.background = `rgb(${bc[0]},${bc[1]},${bc[2]})`;
   $('numColors').value = String(n);
   $('palEditor').value = '#' + fc.map(v => v.toString(16).padStart(2,'0')).join('');
+  window.dispatchEvent(new Event('luxamiga:ui'));
 }
 function refreshTools() {
   const box = $('tools');
@@ -80,6 +81,7 @@ function refreshTools() {
   $('fillSel').value = eng.fillType; $('modeSel').value = eng.drawMode;
   $('symmSel').value = eng.symmetry;
   $('undoInfo').textContent = `Undo: ${eng.undoStack.length}  Redo: ${eng.redoStack.length}  Frame: ${eng.w}×${eng.h}`;
+  window.dispatchEvent(new Event('luxamiga:ui'));
 }
 function refreshPatterns() {
   const box = $('patterns');
@@ -226,9 +228,11 @@ function updateOnion() {
 }
 function fitCanvas() {
   const vp = $('viewport');
-  zoom = Math.min((vp.clientWidth - 24) / (eng.w * aspectX()), (vp.clientHeight - 24) / eng.h);
+  const strip = document.body.classList.contains('skin-dpaint') ? 48 : 0;
+  const availW = vp.clientWidth - strip;
+  zoom = Math.min((availW - 24) / (eng.w * aspectX()), (vp.clientHeight - 24) / eng.h);
   zoom = Math.max(0.5, Math.min(16, zoom));
-  camX = Math.round((vp.clientWidth - dispW()) / 2);
+  camX = Math.round((availW - dispW()) / 2);
   camY = Math.round((vp.clientHeight - dispH()) / 2);
   render();
 }
