@@ -41,8 +41,13 @@ and one-click **Open in Editor**.
 
 ## Share & Save
 
-- **Server save / load** with short `?id=<8hex>` share links — the URL is the identity,
-  no login required and it is never silently reset.
+- **Per-artwork server IDs**: every **Server Save** (or **Share Link**) creates its own
+  immutable 8-hex ID in `data/shares/<id>.json` and puts `?id=<8hex>` in the URL — so
+  multiple visitors never overwrite each other's artwork. No login; **the URL is the identity**
+  and is never silently reset.
+- **My Saves** dropdown lists the IDs created in this browser (stored in `localStorage`) for
+  one-click reload; **Server Load** restores the URL's ID (or your most recent save, with a
+  fallback to the legacy `luxamiga.iff` slot).
 - Explicit **Save IFF**, **Save PNG**, **Save GIF**, **Server Save** and **Share Link** buttons.
 
 ## Quick keys

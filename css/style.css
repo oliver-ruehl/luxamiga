@@ -66,6 +66,8 @@ summary{cursor:pointer;font-weight:600;color:var(--accent2);margin-bottom:6px}
 .cswatch.bk{box-shadow:inset 0 0 0 2px #000}
 .palrow{display:flex;align-items:center;gap:5px;margin:5px 0}
 .palrow label{font-size:11px;color:var(--muted);flex:none}
+#saveList{width:100%;padding:5px 6px;font:11px/1.2 inherit;color:var(--ink);
+  background:#252a3b;border:1px solid var(--line);border-radius:4px}
 .palrow select{flex:1;min-width:0;background:#252a3b;border:1px solid var(--line);
   border-radius:3px;padding:3px 4px;font-size:11px}
 .fgbk{display:flex;gap:10px;margin-top:6px;align-items:center}

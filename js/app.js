@@ -398,25 +398,55 @@ function download(blob, name) {
   a.href = URL.createObjectURL(blob); a.download = name;
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
-async function serverSave(name, data) {
+const SAVES_KEY = 'luxamiga_saves';
+function getMySaves() {
+  try { const a = JSON.parse(localStorage.getItem(SAVES_KEY) || '[]'); return Array.isArray(a) ? a : []; }
+  catch (e) { return []; }
+}
+function rememberSave(id) {
+  const list = getMySaves().filter(s => s && s.id !== id);
+  list.unshift({ id, created: new Date().toISOString() });
+  try { localStorage.setItem(SAVES_KEY, JSON.stringify(list.slice(0, 50))); } catch (e) {}
+  refreshSaveList();
+}
+function refreshSaveList() {
+  const sel = $('saveList');
+  if (!sel) return;
+  const list = getMySaves();
+  sel.innerHTML = '<option value="">My Saves…</option>';
+  for (const s of list) {
+    const o = new Option(s.id + (s.created ? ' · ' + s.created.slice(0, 16).replace('T', ' ') : ''), s.id);
+    sel.add(o);
+  }
+}
+async function serverSave() {
   try {
+    const bin = E.saveIFF(eng.w, eng.h, eng.current.pix, eng.pal, eng.nPlanes, eng.camg, eng.bk, null);
     const r = await fetch('api.php', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, data })
+      body: JSON.stringify({ share: base64Encode(bin), palette: eng.paletteIdx, frame: eng.frames.length })
     });
     const j = await r.json();
-    if (!r.ok) throw new Error(j.error || 'save failed');
-    toast('Saved ' + name + ' to server');
+    if (!r.ok || !j.id) throw new Error(j.error || 'save failed');
+
+    rememberSave(j.id);
+    const url = new URL(location.href);
+    url.search = '?id=' + j.id;
+    history.replaceState(null, '', url.pathname + url.search);
+    toast('Saved with ID ' + j.id + ' — link: ' + url.toString());
   } catch (e) { toast('Server save failed: ' + e.message); }
 }
-async function serverLoad(name) {
+async function serverLoad() {
+  const id = new URLSearchParams(location.search).get('id');
+  if (id && /^[0-9a-f]{8}$/i.test(id)) { await loadShared(id.toLowerCase()); return; }
+  const latest = getMySaves()[0];
+  if (latest) { await loadShared(latest.id); return; }
   try {
-    const r = await fetch('api.php?get=' + encodeURIComponent(name), { cache: 'no-store' });
+    const r = await fetch('api.php?get=luxamiga.iff', { cache: 'no-store' });
     const j = await r.json();
     if (!r.ok) throw new Error(j.error || 'load failed');
-    const bin = Uint8Array.from(atob(j.data), c => c.charCodeAt(0));
-    if (name === 'luxamiga.iff' || name === 'luxamiga.anim') loadBinaryAsFrames(bin);
-    else toast('Loaded ' + name);
+    loadBinaryAsFrames(base64Decode(j.data));
+    toast('Loaded legacy server artwork');
   } catch (e) { toast('Server load failed: ' + e.message); }
 }
 function base64Encode(bytes) {
@@ -481,6 +511,7 @@ async function createShareLink() {
     });
     const j = await r.json();
     if (!r.ok || !j.id) throw new Error(j.error || 'share failed');
+    rememberSave(j.id);
     const url = new URL(location.href);
     url.search = '?id=' + j.id;
     history.replaceState(null, '', url.pathname + url.search);
@@ -496,7 +527,7 @@ async function loadShared(id) {
     loadBinaryAsFrames(base64Decode(j.data));
     if (typeof j.palette === 'number' && D.PALETTES[j.palette]) {
       eng.paletteIdx = j.palette;
-      eng.setPalette(D.PALETTES[j.palette].rgb.slice(0, 1 << eng.nPlanes), eng.nPlanes);
+      eng.setPalette(D.PALETTES[j.palette].rgb, eng.nPlanes);
       $('paletteSel').value = D.PALETTES[j.palette].name;
       refreshPalette();
     }
@@ -601,12 +632,18 @@ function initUI() {
     const bin = E.saveGIF(eng.frames.map(f => f.pix), eng.w, eng.h, eng.pal, parseInt($('gifDelay').value, 10), true);
     download(new Blob([bin], {type:'image/gif'}), 'luxamiga.gif');
   };
-  $('btnServerSave').onclick = () => {
-    const bin = E.saveIFF(eng.w, eng.h, eng.current.pix, eng.pal, eng.nPlanes, eng.camg, eng.bk, null);
-    serverSave('luxamiga.iff', base64Encode(bin));
-  };
-  $('btnServerLoad').onclick = () => serverLoad('luxamiga.iff');
+  $('btnServerSave').onclick = () => serverSave();
+  $('btnServerLoad').onclick = () => serverLoad();
   $('btnShare').onclick = createShareLink;
+  $('saveList').onchange = async e => {
+    const id = e.target.value;
+    if (!id) return;
+    await loadShared(id);
+    const url = new URL(location.href);
+    url.search = '?id=' + id;
+    history.replaceState(null, '', url.pathname + url.search);
+    e.target.value = '';
+  };
   $('btnPrev').onclick = () => { eng.frame = Math.max(0, eng.frame - 1); render(); };
   $('btnNext').onclick = () => { eng.frame = Math.min(eng.frames.length - 1, eng.frame + 1); render(); };
   $('btnAdd').onclick = () => { if (eng.addFrame(true)) render(); else toast('Max 48 frames'); };
@@ -832,7 +869,7 @@ function applyImport() {
 
 function init() {
   initUI();
-  refreshPalette(); refreshTools(); refreshPatterns(); fitCanvas();
+  refreshPalette(); refreshTools(); refreshPatterns(); refreshSaveList(); fitCanvas();
   const params = new URLSearchParams(location.search);
   if (params.get('import') === '1') applyImport();
   const shareId = params.get('id');
