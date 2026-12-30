@@ -11,8 +11,10 @@ Converter: `https://tools.packologe.de/luxamiga/convert.html`
 ## Features
 
 - **Amiga colour depth**: 2, 4, 8, 16, 32, 64 (Extra Half-Bright) or 256 (AGA) colours,
-  editable palette, 5 built-in historically accurate Amiga/Deluxe Paint palettes
-  (OCS/ECS Workbench 32, EHB 64, PyDPainter AGA 256, DPaint 32, Earth 16).
+  editable palette, 4 historically accurate Amiga/Deluxe Paint palettes:
+  Amiga Workbench / Deluxe Paint 32 & EHB 64 and AGA 256 (PyDPainter's canonical
+  `get_default_palette`), plus Deluxe Paint IV 32 (Lospec `dpaint-32c`).
+  Switching a palette auto-selects its native colour depth (32 / 64 / 256).
 - **Screen formats**: Lo/Med/Interlace/Hi-Res, NTSC/PAL, VGA, Web — with authentic
   non-square Amiga pixel aspect ratio toggle.
 - **Tools**: Dot, Draw, Line, Curve, Fill, Rectangle, Circle, Ellipse, Polygon,

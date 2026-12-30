@@ -485,15 +485,21 @@ function initUI() {
   $('paletteSel').onchange = () => {
     const p = D.PALETTES.find(x => x.name === $('paletteSel').value) || D.PALETTES[0];
     eng.paletteIdx = D.PALETTES.indexOf(p);
-    eng.setPalette(p.rgb, eng.nPlanes);
+    eng.nPlanes = p.plane;
+    eng.setPalette(p.rgb, p.plane);
+    $('numColors').value = String(1 << p.plane);
     refreshPalette(); render();
   };
   $('numColors').onchange = () => {
     const n = parseInt($('numColors').value, 10);
     eng.nPlanes = Math.max(1, Math.min(8, Math.round(Math.log2(n))));
-    eng.pal = eng.pal.slice(0, 1 << eng.nPlanes);
-    while (eng.pal.length < 1 << eng.nPlanes) eng.pal.push([0,0,0]);
-    eng.fg = Math.min(eng.fg, eng.pal.length - 1); eng.bk = Math.min(eng.bk, eng.pal.length - 1);
+    const want = D.PALETTES.find(p => p.plane === eng.nPlanes && (eng.paletteIdx < 0 || p.ehb));
+    const src = want || D.PALETTES.find(p => p.rgb.length >= 1 << eng.nPlanes) || D.PALETTES[0];
+    eng.paletteIdx = D.PALETTES.indexOf(src);
+    $('paletteSel').value = src.name;
+    eng.setPalette(src.rgb, eng.nPlanes);
+    eng.fg = Math.min(eng.fg, (1 << eng.nPlanes) - 1);
+    eng.bk = Math.min(eng.bk, (1 << eng.nPlanes) - 1);
     refreshPalette(); render();
   };
   $('btnEditPal').onclick = () => { $('palEditor').hidden = !$('palEditor').hidden; };
