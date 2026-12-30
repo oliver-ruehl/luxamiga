@@ -1,7 +1,7 @@
 /* Luxamiga — Amiga pixel studio styling (independent of Creapix64) */
 :root{
   --bg:#14161f; --panel:#1b1e2b; --line:#333850; --ink:#e2e4f0;
-  --muted:#9298b4; --accent:#70c0ff; --accent2:#ffb84d;
+  --muted:#9298b4; --accent:#70c0ff; --accent2:#ffb84d; --heart:#ff3b4e;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
@@ -35,13 +35,13 @@ a.navlink:hover{background:#ffd085}
 @media(prefers-reduced-motion:reduce){.bug-link svg{animation:none}}
 .donate-heart{display:inline-flex;align-items:center;justify-content:center;position:relative;
   width:32px;height:32px;flex:none;padding:0;border:1px solid var(--line);border-radius:6px;
-  background:#282d40;color:var(--accent2);transition:transform .12s,background .12s,border-color .12s}
-.donate-heart:hover{background:#3a2f3a;border-color:var(--accent2);transform:scale(1.06)}
+  background:#282d40;color:var(--heart);transition:transform .12s,background .12s,border-color .12s}
+.donate-heart:hover{background:#3a2f3a;border-color:var(--heart);transform:scale(1.06)}
 .donate-heart:active{transform:scale(.94)}
-.donate-heart[aria-expanded="true"]{background:var(--accent2);color:#10131c}
+.donate-heart[aria-expanded="true"]{background:var(--heart);color:#fff}
 .donate-heart svg{display:block;width:18px;height:18px}
 .donate-heart .heart-float{position:absolute;left:50%;top:50%;width:var(--hs);height:var(--hs);
-  margin:calc(var(--hs) / -2);pointer-events:none;color:var(--accent2);
+  margin:calc(var(--hs) / -2);pointer-events:none;color:var(--heart);
   animation:heartRise var(--hd) ease-out forwards}
 .donate-heart .heart-float svg{display:block;width:100%;height:100%}
 @keyframes heartRise{
@@ -50,7 +50,7 @@ a.navlink:hover{background:#ffd085}
 }
 .paypal-slot{position:fixed;z-index:1000;width:min(460px,calc(100vw - 40px));
   max-height:calc(100vh - 120px);overflow:auto;padding:14px;background:var(--panel);
-  border:2px dotted var(--accent2);border-radius:6px;box-shadow:0 12px 40px #0009}
+  border:2px dotted var(--heart);border-radius:6px;box-shadow:0 12px 40px #0009}
 .paypal-slot[hidden]{display:none}
 .paypal-msg{margin:0;font-size:12px;font-weight:600;color:var(--muted)}
 .tagline{margin:2px 0 10px;font-size:11px;color:var(--muted)}
