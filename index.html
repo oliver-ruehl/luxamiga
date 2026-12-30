@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Luxamiga — Amiga Pixel Studio</title>
+<link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+<div id="app">
+  <aside id="panel">
+    <h1>Luxa<span>miga</span></h1>
+    <p class="tagline">Amiga Pixel Studio · Deluxe Paint · 32–256 Colours</p>
+    <div class="row btn-row"><a class="navlink" href="convert.html">Image Converter →</a></div>
+
+    <div class="row btn-row">
+      <button id="btnLoad" title="Import PNG/JPEG/GIF/BMP/IFF/ANIM (Ctrl+O)">Import Image</button>
+      <button id="btnNew" title="Clear the current frame (K)">Clear</button>
+    </div>
+    <div class="row btn-row">
+      <button id="btnSaveIFF" title="Download Amiga IFF / ILBM (Ctrl+Shift+I)">Save IFF</button>
+      <button id="btnSavePNG" title="Download PNG (Ctrl+Shift+P)">Save PNG</button>
+      <button id="btnSaveGIF" title="Download animated GIF (Ctrl+Shift+G)">Save GIF</button>
+    </div>
+    <div class="row btn-row">
+      <button id="btnServerLoad" title="Load from server">Server Load</button>
+      <button id="btnServerSave" title="Save to server (Ctrl+S)">Server Save</button>
+    </div>
+    <div class="row btn-row">
+      <button id="btnShare" title="Create a shareable link for the current animation">Share Link</button>
+    </div>
+    <p id="status" class="status">Ready</p>
+
+    <details open>
+      <summary>Palette</summary>
+      <div id="palette" class="palette"></div>
+      <div class="palrow">
+        <select id="paletteSel"></select>
+        <select id="screenSel" title="Amiga screen format"></select>
+      </div>
+      <div class="palrow">
+        <label for="numColors">Colours</label>
+        <select id="numColors">
+          <option value="2">2</option><option value="4">4</option><option value="8">8</option>
+          <option value="16">16</option><option value="32" selected>32</option>
+          <option value="64">64 (EHB)</option><option value="256">256 (AGA)</option>
+        </select>
+        <button id="btnEditPal" title="Edit the selected colour">Edit</button>
+      </div>
+      <div class="fgbk">
+        <div><span>FG (LMB)</span><div id="fgSwatch" class="swatch"></div></div>
+        <div><span>BK (RMB)</span><div id="bkSwatch" class="swatch"></div></div>
+      </div>
+      <div class="palrow"><input type="color" id="palEditor" hidden></div>
+    </details>
+
+    <details open>
+      <summary>Tools</summary>
+      <div id="tools" class="tools"></div>
+      <div class="opts">
+        <label><input type="checkbox" id="chkAspect"> Amiga pixel aspect</label>
+        <label><input type="checkbox" id="chkGrid"> Grid (G)</label>
+        <label><input type="checkbox" id="chkOnion"> Onion skin (previous frame)</label>
+      </div>
+      <div class="palrow">
+        <label for="brushSel">Brush</label>
+        <select id="brushSel"></select>
+      </div>
+      <div class="sliderrow"><label>Size <output id="sizeOut">1</output></label><input id="brushSize" type="range" min="1" max="16" value="1"></div>
+      <div class="sliderrow"><label>Line step <output id="stepOut">1</output></label><input id="lineStep" type="range" min="1" max="16" value="1"></div>
+      <div class="palrow"><label>Fill</label><select id="fillSel">
+        <option value="solid">Solid</option><option value="pattern">Pattern</option>
+        <option value="gradient-circular">Circular gradient</option>
+        <option value="gradient-linear">Linear gradient</option>
+        <option value="gradient-vertical">Vertical gradient</option>
+      </select></div>
+      <div class="palrow"><label>Mode</label><select id="modeSel">
+        <option value="color">Color (F2)</option><option value="matte">Matte (F1)</option>
+        <option value="repl">Replace (F3)</option><option value="blend">Blend (F6)</option>
+        <option value="smooth">Smooth (F8)</option>
+      </select></div>
+      <div class="palrow"><label>Symmetry</label><select id="symmSel">
+        <option value="none">None</option><option value="mirrorX">Mirror X</option>
+        <option value="mirrorY">Mirror Y</option><option value="quad">4-way</option>
+        <option value="tile">Tile</option>
+      </select></div>
+      <p class="hint">Dither pattern (fill):</p>
+      <div id="patterns" class="patterns"></div>
+    </details>
+
+    <details>
+      <summary>Shortcuts</summary>
+      <ul class="info">
+        <li>LMB fg, RMB bk, Middle/Space pan, wheel zoom</li>
+        <li>S/D/V/Q/F/R/C/E/W/B/T tools · R/C/E uppercase = filled</li>
+        <li>Shift = constrain · + / - brush size · . = 1px dot</li>
+        <li>[ ] previous/next colour · , pick colour from canvas</li>
+        <li>F1–F5 modes · F6 blend · F8 smooth</li>
+        <li>PgUp/PgDn frame · K clear · G grid · U undo</li>
+        <li>Ctrl+Z/Y undo/redo · Ctrl+S server save · Ctrl+O import</li>
+        <li>Ctrl+Shift+I IFF · Ctrl+Shift+P PNG · Ctrl+Shift+G GIF</li>
+        <li>Drop PNG/JPEG/GIF/IFF/ANIM anywhere to import</li>
+      </ul>
+      <p id="undoInfo" class="hint"></p>
+    </details>
+  </aside>
+
+  <main id="stage">
+    <div id="toolbar">
+      <button id="btnPrev" title="Previous frame (PgDn)">◀</button>
+      <span id="frameLabel">Frame 1 / 1</span>
+      <button id="btnNext" title="Next frame (PgUp)">▶</button>
+      <button id="btnAdd" title="Add frame">+ Frame</button>
+      <button id="btnDel" title="Delete frame">− Frame</button>
+      <span id="zoomLabel">Zoom 3×</span>
+      <label title="GIF frame delay in centiseconds">GIF <input id="gifDelay" type="number" min="2" max="255" value="10">cs</label>
+      <button id="btnPreview" title="Animation preview">Preview</button>
+      <button id="btnUndo" title="Undo (Ctrl+Z)">Undo</button>
+      <button id="btnRedo" title="Redo (Ctrl+Y)">Redo</button>
+      <button id="btnFit" title="Fit to viewport">Fit</button>
+    </div>
+    <div id="viewport"><canvas id="canvas" width="320" height="200"></canvas></div>
+  </main>
+</div>
+<input type="file" id="fileInput" accept="image/*,.iff,.ilbm,.anim" hidden>
+
+<div id="previewModal" hidden>
+  <div class="previewbox">
+    <div class="previewhead"><b>Animation Preview</b><span id="previewFrameInfo"></span><button id="previewClose">✕</button></div>
+    <canvas id="previewCanvas" width="320" height="200"></canvas>
+    <div class="previewcontrols">
+      <button id="previewPlayPause">Pause</button>
+      <label>Delay <input id="previewDelay" type="number" min="2" max="255" value="10"> cs</label>
+      <button id="previewDownload">Save GIF</button>
+      <span class="hint">All frames in order · loops</span>
+    </div>
+  </div>
+</div>
+
+<script src="js/palettes.js?v=1"></script>
+<script src="js/engine.js?v=1"></script>
+<script src="js/app.js?v=1"></script>
+</body>
+</html>
