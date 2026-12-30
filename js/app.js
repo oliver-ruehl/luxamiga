@@ -130,8 +130,7 @@ function ensureOverlay() {
     ov.style.cssText = 'position:absolute;pointer-events:none;image-rendering:pixelated;z-index:2';
     $('viewport').appendChild(ov);
   }
-  const vp = $('viewport');
-  const nw = Math.max(1280, vp.clientWidth), nh = Math.max(800, vp.clientHeight);
+  const nw = Math.max(1, Math.round(dispW())), nh = Math.max(1, Math.round(dispH()));
   if (ov.width !== nw || ov.height !== nh) { ov.width = nw; ov.height = nh; }
   return ov;
 }
