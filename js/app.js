@@ -8,7 +8,7 @@ const canvas = $('canvas'), ctx = canvas.getContext('2d');
 let zoom = 3, camX = 0, camY = 0;
 let drawing = false, rightBtn = false, panning = false;
 let dragX0 = 0, dragY0 = 0, dragX1 = 0, dragY1 = 0, dragActive = false;
-let polyPts = [], curvePts = [], spaceDown = false, shiftDown = false;
+let polyPts = [], curvePts = [], curveCtrl = null, spaceDown = false, shiftDown = false;
 let lastPanX = 0, lastPanY = 0;
 let grabMarquee = null;   /* {x0,y0,x1,y1} while dragging Grab Brush */
 let previewPlaying = false, previewTimer = null, previewIdx = 0;
@@ -139,10 +139,26 @@ function redrawDragShape() {
   eng.current.pix.set(eng.before.pix);
   drawShape(dragX0, dragY0, dragX1, dragY1, rightBtn, eng.filled || shiftDown);
 }
+function curveControlFromCursor(cx, cy) {
+  const p0 = curvePts[0], p2 = curvePts[1];
+  const dx = p2[0] - p0[0], dy = p2[1] - p0[1];
+  const len = Math.hypot(dx, dy) || 1;
+  const mx = (p0[0] + p2[0]) / 2, my = (p0[1] + p2[1]) / 2;
+  /* perpendicular distance of cursor from the straight chord */
+  let h = ((cx - mx) * (-dy) + (cy - my) * dx) / len;
+  h = Math.max(-len, Math.min(len, h));
+  /* control offset = 2h so the curve's apex passes through the cursor height */
+  return [mx + (-dy / len) * 2 * h, my + (dx / len) * 2 * h];
+}
+function redrawCurvePreview(col) {
+  if (!eng.before || curvePts.length !== 2) return;
+  eng.current.pix.set(eng.before.pix);
+  eng.quadCurve(curvePts[0], curveCtrl, curvePts[1], col, 1);
+}
 function cancelCurve() {
   if (!curvePts.length) return;
   if (eng.before) { eng.current.pix.set(eng.before.pix); eng.before = null; }
-  curvePts = [];
+  curvePts = []; curveCtrl = null;
   render();
 }
 function refreshCurveHint(message) {
@@ -286,14 +302,16 @@ function startDraw(x, y, right) {
   }
   if (eng.tool === 'curve') {
     if (!curvePts.length) {
-      eng.begin(); curvePts = [[x, y]];
-      refreshCurveHint('Curve: click control point');
+      eng.begin(); curvePts = [[x, y]]; curveCtrl = null;
+      refreshCurveHint('Curve: click end point');
     } else if (curvePts.length === 1) {
-      curvePts.push([x, y]);
-      refreshCurveHint('Curve: click end point (Esc cancels)');
+      curvePts.push([x, y]); curveCtrl = curveControlFromCursor(x, y);
+      redrawCurvePreview(col);
+      toast('Curve: move or drag to bend, click to finish (Esc cancels)');
+      render();
     } else {
-      eng.quadCurve(curvePts[0], curvePts[1], [x, y], col, 1);
-      eng.commit(); curvePts = [];
+      eng.quadCurve(curvePts[0], curveCtrl, curvePts[1], col, 1);
+      eng.commit(); curvePts = []; curveCtrl = null;
       refreshCurveHint('Curve done');
     }
     return false;
@@ -603,9 +621,8 @@ function initUI() {
     const v = pointerToViewport(e);
     const p = screenToCanvas(v.x, v.y);
     if (eng.tool === 'curve' && curvePts.length === 2 && eng.before) {
-      if (!p.inside) return;
-      eng.current.pix.set(eng.before.pix);
-      eng.quadCurve(curvePts[0], curvePts[1], [p.x, p.y], rightBtn ? eng.bk : eng.fg, 1);
+      curveCtrl = curveControlFromCursor(p.x, p.y);
+      redrawCurvePreview(rightBtn ? eng.bk : eng.fg);
       render();
       return;
     }
