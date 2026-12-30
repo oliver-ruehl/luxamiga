@@ -50,14 +50,14 @@ and one-click **Open in Editor**.
 | Key | Action |
 | :-- | :-- |
 | `S D V Q F R C E W B T` | Dot · Draw · Line · Curve · Fill · Rect · Circle · Ellipse · Polygon · Grab Brush · Text |
-| `Shift` + drag | Constrain line/rectangle, filled shape |
+| `Shift` + drag | Snap Draw/Line to straight line (H/V/45°), square rect, filled shape |
 | `Q` (Curve) | Click start, click end, move/drag to bend, click to finish (`Esc` cancels) |
 | `W` (Polygon) | Click vertices, `Enter` or double-click to finish (`Esc` cancels) |
 | `+` / `-` / `.` | Brush size / 1 px dot |
 | `[` `]` `,` | Prev / next colour / pick colour from canvas |
 | `F1 F2 F3 F6 F8` | Matte · Color · Replace · Blend · Smooth |
 | `G K U` | Grid · Clear frame · Undo |
-| `PgUp` / `PgDn` | Next / previous frame |
+| `→` / `←` (or `PgUp` / `PgDn`) | Next / previous frame |
 | `Ctrl+O` / `Ctrl+S` | Import image / server save |
 | `Ctrl+Shift+I / P / G` | Save IFF / PNG / GIF |
 

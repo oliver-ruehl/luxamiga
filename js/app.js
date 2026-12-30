@@ -8,6 +8,7 @@ const canvas = $('canvas'), ctx = canvas.getContext('2d');
 let zoom = 3, camX = 0, camY = 0;
 let drawing = false, rightBtn = false, panning = false;
 let dragX0 = 0, dragY0 = 0, dragX1 = 0, dragY1 = 0, dragActive = false;
+let anchorX = 0, anchorY = 0;
 let polyPts = [], curvePts = [], curveCtrl = null, spaceDown = false, shiftDown = false;
 let lastPanX = 0, lastPanY = 0;
 let grabMarquee = null;   /* {x0,y0,x1,y1} while dragging Grab Brush */
@@ -264,12 +265,25 @@ function pointerToViewport(e) {
   const r = $('viewport').getBoundingClientRect();
   return { x: e.clientX - r.left, y: e.clientY - r.top };
 }
+function snapStraight(x0, y0, x, y) {
+  const dx = x - x0, dy = y - y0;
+  const a = Math.atan2(dy, dx);
+  const snap = Math.round(a / (Math.PI / 4)) * (Math.PI / 4);
+  const len = Math.hypot(dx, dy);
+  let sx = Math.round(x0 + Math.cos(snap) * len);
+  let sy = Math.round(y0 + Math.sin(snap) * len);
+  /* exact axis/diagonal integers */
+  if (Math.abs(Math.sin(snap)) < 0.01) sy = y0;
+  else if (Math.abs(Math.cos(snap)) < 0.01) sx = x0;
+  else { const s = Math.round((Math.abs(dx) + Math.abs(dy)) / 2); sx = x0 + Math.sign(dx || 1) * s; sy = y0 + Math.sign(dy || 1) * s; }
+  return [sx, sy];
+}
 function drawShape(x0, y0, x1, y1, right, filled) {
   filled = filled || eng.filled;
   const col = right ? eng.bk : eng.fg;
   if (eng.tool === 'line') {
     let ex = x1, ey = y1;
-    if (shiftDown) { if (Math.abs(x1 - x0) > Math.abs(y1 - y0)) ey = y0; else ex = x0; }
+    if (shiftDown) [ex, ey] = snapStraight(x0, y0, x1, y1);
     eng.line(x0, y0, ex, ey, col, 1);
   } else if (eng.tool === 'rect') {
     if (shiftDown) { const s = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); x1 = x0 + Math.sign(x1 - x0 || 1) * s; y1 = y0 + Math.sign(y1 - y0 || 1) * s; }
@@ -635,6 +649,7 @@ function initUI() {
     drawing = true;
     $('viewport').setPointerCapture(e.pointerId);
     if (startDraw(p.x, p.y, rightBtn)) {
+      anchorX = p.x; anchorY = p.y;
       dragActive = true; dragX0 = dragX1 = p.x; dragY0 = dragY1 = p.y;
       if (['line','rect','circle','ellipse'].includes(eng.tool)) redrawDragShape();
     }
@@ -662,8 +677,17 @@ function initUI() {
     if (!p.inside) return;
     if (dragActive) {
       let x = p.x, y = p.y;
-      if (shiftDown) { if (Math.abs(x - dragX0) > Math.abs(y - dragY0)) y = dragY0; else x = dragX0; }
-      if (eng.tool === 'brush' && shiftDown) {
+      const shiftNow = shiftDown || e.shiftKey;
+      if (shiftNow && ['draw','dot'].includes(eng.tool) && eng.before) {
+        [x, y] = snapStraight(anchorX, anchorY, x, y);
+        eng.current.pix.set(eng.before.pix);
+        eng.line(anchorX, anchorY, x, y, rightBtn ? eng.bk : eng.fg, 1);
+        dragX0 = dragX1 = x; dragY0 = dragY1 = y;
+        render();
+        return;
+      }
+      if (shiftNow && eng.tool === 'line') [x, y] = snapStraight(anchorX, anchorY, x, y);
+      else if (shiftNow && eng.tool === 'brush') {
         const s = Math.max(Math.abs(x - dragX0), Math.abs(y - dragY0));
         x = dragX0 + Math.sign(x - dragX0 || 1) * s;
         y = dragY0 + Math.sign(y - dragY0 || 1) * s;
@@ -749,8 +773,12 @@ function initUI() {
     if (K === 'G') { eng.gridOn = !eng.gridOn; $('chkGrid').checked = eng.gridOn; render(); return; }
     if (K === 'K') { eng.clearFrame(eng.bk); render(); toast('Frame cleared'); return; }
     if (K === 'U') { eng.undo(); render(); return; }
-    if (k === 'PageUp') { eng.frame = Math.min(eng.frames.length - 1, eng.frame + 1); render(); return; }
-    if (k === 'PageDown') { eng.frame = Math.max(0, eng.frame - 1); render(); return; }
+    if (k === 'PageUp' || k === 'ArrowRight') {
+      eng.frame = Math.min(eng.frames.length - 1, eng.frame + 1); render(); return;
+    }
+    if (k === 'PageDown' || k === 'ArrowLeft') {
+      eng.frame = Math.max(0, eng.frame - 1); render(); return;
+    }
     if (k === 'Escape') {
       if (curvePts.length) { cancelCurve(); toast('Curve cancelled'); return; }
       if (polyPts.length) { cancelPoly(); toast('Polygon cancelled'); return; }
@@ -767,7 +795,10 @@ function initUI() {
     const modes = { F1:'matte', F2:'color', F3:'repl', F6:'blend', F8:'smooth' };
     if (modes[k]) { eng.drawMode = modes[k]; $('modeSel').value = eng.drawMode; toast('Mode: ' + eng.drawMode); }
   });
-  window.addEventListener('keyup', e => { if (e.key === 'Shift') shiftDown = false; if (e.key === ' ') spaceDown = false; });
+  window.addEventListener('keyup', e => {
+    if (e.key === 'Shift') { shiftDown = false; anchorX = dragX0; anchorY = dragY0; }
+    if (e.key === ' ') spaceDown = false;
+  });
 
   /* Drag & drop */
   document.addEventListener('dragover', e => e.preventDefault());
