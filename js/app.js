@@ -65,6 +65,7 @@ function refreshTools() {
     const b = document.createElement('button');
     b.className = 'tool' + (eng.tool === t.id ? ' active' : '');
     b.textContent = t.name;
+    b.dataset.tool = t.id;
     b.title = `${t.name} (${t.key})`;
     b.onclick = () => {
       eng.tool = t.id; polyPts = []; grabMarquee = null; refreshTools(); render();
@@ -228,7 +229,7 @@ function updateOnion() {
 }
 function fitCanvas() {
   const vp = $('viewport');
-  const strip = document.body.classList.contains('skin-dpaint') ? 48 : 0;
+  const strip = document.body.classList.contains('skin-dpaint') ? 98 : 0;
   const availW = vp.clientWidth - strip;
   zoom = Math.min((availW - 24) / (eng.w * aspectX()), (vp.clientHeight - 24) / eng.h);
   zoom = Math.max(0.5, Math.min(16, zoom));

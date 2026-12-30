@@ -14,19 +14,21 @@ body.skin-dpaint{
 /* ---- Top menu bar: File Pict Mode Brush Color Pref ---- */
 #dpaintMenu{display:none}
 body.skin-dpaint #dpaintMenu{
-  display:flex;align-items:stretch;height:24px;
-  background:#fff;border-bottom:2px solid #000;
+  display:flex;align-items:stretch;height:26px;
+  background:#4a4870;border-bottom:2px solid #000;
+  color:#fff;
   font-family:"Courier New",monospace;font-weight:700;font-size:15px;
-  letter-spacing:1px;line-height:22px;padding-left:4px;
+  letter-spacing:1px;line-height:24px;padding-left:4px;
 }
 body.skin-dpaint #dpaintMenu .dp-menu{
-  padding:0 14px;border-right:1px solid #000;cursor:default;white-space:nowrap;
+  padding:0 14px;cursor:default;white-space:nowrap;
+  text-shadow:1px 1px 0 #000;
 }
 body.skin-dpaint #dpaintMenu .dp-menu:first-child{padding-left:8px}
 body.skin-dpaint #dpaintMenu .dp-menu-spacer{flex:1}
 body.skin-dpaint #dpaintMenu .skin-toggle{
   font-size:11px;height:20px;align-self:center;margin-right:4px;
-  padding:1px 6px;letter-spacing:0;
+  padding:1px 6px;letter-spacing:0;background:#f0dfc8;color:#000;
 }
 /* In DPaint skin the toolbar toggle belongs in the top menu bar */
 body.skin-dpaint #toolbar .skin-toggle{display:none}
@@ -133,30 +135,32 @@ body.skin-dpaint #onionCanvas{
 #dpaintRight{display:none}
 body.skin-dpaint #dpaintRight{
   display:flex;flex-direction:column;
-  position:absolute;right:0;top:0;bottom:0;width:48px;
-  background:#fff;border-left:2px solid #000;
+  position:absolute;right:0;top:0;bottom:0;width:98px;
+  background:#f0dfc8;border-left:2px solid #000;
   z-index:5;overflow-y:auto;
 }
 body.skin-dpaint #dpTools{
-  display:grid;grid-template-columns:1fr;gap:0;
+  display:grid;grid-template-columns:1fr 1fr;gap:0;
   border-bottom:2px solid #000;
 }
 body.skin-dpaint #dpTools .dp-btn{
-  width:46px;height:24px;padding:0;border:1px solid #000;
-  box-shadow:none;background:#fff;color:#000;
-  font-size:10px;text-align:center;line-height:22px;
+  width:47px;height:44px;padding:0;border:1px solid #000;
+  box-shadow:none;background:#f0dfc8;color:#000;
+  font-size:20px;line-height:38px;text-align:center;
 }
-body.skin-dpaint #dpTools .dp-btn.active{background:#000;color:#fff}
+body.skin-dpaint #dpTools .dp-btn:hover{background:#fff3e0}
+body.skin-dpaint #dpTools .dp-btn.active{background:#000;color:#f0dfc8}
+body.skin-dpaint #dpTools .dp-btn svg{display:block;width:28px;height:28px;margin:7px auto}
 body.skin-dpaint #dpPalette{
   display:flex;flex-direction:column;gap:0;flex:1;
 }
 body.skin-dpaint #dpPalette .dp-col{
-  width:46px;min-height:8px;flex:1;border:1px solid #000;
+  width:95px;min-height:14px;flex:1;border:1px solid #000;
   border-bottom:none;padding:0;box-shadow:none;cursor:pointer;
 }
 body.skin-dpaint #dpPalette .dp-col:last-child{border-bottom:1px solid #000}
-body.skin-dpaint #dpPalette .dp-col.fg{box-shadow:inset 0 0 0 2px #fff}
-body.skin-dpaint #dpPalette .dp-col.bk{box-shadow:inset 0 0 0 2px #000}
+body.skin-dpaint #dpPalette .dp-col.fg{box-shadow:inset 0 0 0 3px #fff}
+body.skin-dpaint #dpPalette .dp-col.bk{box-shadow:inset 0 0 0 3px #000}
 /* ---- Modals & popover: Deluxe Paint white boxes with hard shadows ---- */
 body.skin-dpaint .previewbox,
 body.skin-dpaint .paypal-slot{
