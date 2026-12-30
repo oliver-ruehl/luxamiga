@@ -161,7 +161,7 @@ function init() {
   $('fit').add(new Option('Source size', 'source'));
   $('fit').value = 'Lo-Res NTSC 320×200';
   $('file').onchange = e => loadFile(e.target.files[0]);
-  for (const id of ['mode','metric','dither','bright','contrast','sat','smooth','fit']) {
+  for (const id of ['metric','dither','bright','contrast','sat','smooth','fit']) {
     $(id).addEventListener('input', convert);
   }
   for (const id of ['bright','contrast','sat']) {
