@@ -68,6 +68,24 @@ No build step, no dependencies, no CDN. Written as an independent sibling to
 Palette data and IFF codecs follow the canonical tables from
 [PyDPainter](https://github.com/mriale/PyDPainter) and Lospec's `dpaint-32c`.
 
+## About
+
+Luxamiga began as a browser-based homage to Electronic Arts' *Deluxe Paint* (1985) and the
+legendary *Tut Ench Amun* demo image by Avril Harrison. Where its sibling
+[Creapix64](https://github.com/oliver-ruehl/creapix64) recreates the C64's 16-colour VIC-II
+world, Luxamiga explores the Amiga's richer 12-bit OCS/ECS palette, Extra Half-Bright mode,
+and 256-colour AGA depth — while keeping the same idea: historically faithful constraints,
+a fast indexed-colour canvas, and files you can actually open in emulators and on real hardware.
+
+The palette tables and IFF/ILBM/ANIM codecs follow the canonical references from
+[PyDPainter](https://github.com/mriale/PyDPainter) and Lospec's `dpaint-32c`; every shipped
+palette is a documented historical Amiga/Deluxe Paint palette, not an invented one.
+The app is deliberately self-contained: no build tooling, no CDN, no login, no tracking.
+Drawings are saved through a small PHP endpoint to the operator's Uberspace host and can be
+shared with a short `?id=<8hex>` URL.
+
+Made for everyone who still remembers the smell of a floppy disk and the glow of a 1084S monitor.
+
 ## Part of Packologe Park
 
 See also [Packologe Park](https://tools.packologe.de/) — hiking apps and retro pixel studios.
