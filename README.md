@@ -29,10 +29,6 @@ Converter: `https://tools.packologe.de/luxamiga/convert.html`
   ANIM5, PNG, animated GIF89a.
 - **Server persistence & sharing**: `api.php` with `flock` + atomic rename; short
   `?id=<8hex>` share links that preserve URL identity, no login required.
-- **Deluxe Paint I skin**: toggle between the modern dark theme and an authentic
-  Amiga Deluxe Paint I (1986) look — white `File Pict Mode Brush Color Pref` menu
-  bar, white left option panel with hard 1px black borders, black gutter, right
-  tool column and full-height vertical colour ramp; choice is remembered in `localStorage`.
 - **Donation heart**: PayPal hosted button matching poitopack.
 
 ## Shortcuts

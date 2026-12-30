@@ -103,6 +103,9 @@ function refreshFrameLabel() {
 }
 
 function render() {
+  if (canvas.width !== eng.w || canvas.height !== eng.h) {
+    canvas.width = eng.w; canvas.height = eng.h;
+  }
   canvas.style.width = dispW() + 'px';
   canvas.style.height = dispH() + 'px';
   canvas.style.left = camX + 'px';
@@ -208,21 +211,6 @@ function drawOverlay() {
     octx.strokeRect(ox, oy, b.w, b.h);
   }
   octx.restore();
-  /* Pixel-accurate Deluxe Paint crosshair in screen pixels (constant size at any zoom) */
-  if (hoverX >= 0 && hoverY >= 0) {
-    const px = camX + (hoverX + 0.5) * zoom * aspectX();
-    const py = camY + (hoverY + 0.5) * zoom;
-    const gap = 4, arm = Math.max(12, Math.min(22, zoom * 3));
-    for (const [color, width] of [['#000', 3], ['#fff', 1]]) {
-      octx.strokeStyle = color; octx.lineWidth = width;
-      for (const [dx, dy] of [[-1,0],[1,0],[0,-1],[0,1]]) {
-        octx.beginPath();
-        octx.moveTo(px + dx * gap, py + dy * gap);
-        octx.lineTo(px + dx * arm, py + dy * arm);
-        octx.stroke();
-      }
-    }
-  }
   /* Onion skin: previous frame at 50% under the canvas is drawn via CSS instead */
   updateOnion();
 }
@@ -244,8 +232,7 @@ function updateOnion() {
 }
 function fitCanvas() {
   const vp = $('viewport');
-  const strip = document.body.classList.contains('skin-dpaint') ? 98 : 0;
-  const availW = vp.clientWidth - strip;
+  const availW = vp.clientWidth;
   zoom = Math.min((availW - 24) / (eng.w * aspectX()), (vp.clientHeight - 24) / eng.h);
   zoom = Math.max(0.5, Math.min(16, zoom));
   camX = Math.round((availW - dispW()) / 2);
@@ -592,9 +579,6 @@ function initUI() {
       camX += e.clientX - lastPanX; camY += e.clientY - lastPanY;
       lastPanX = e.clientX; lastPanY = e.clientY; render(); return;
     }
-    if (e.target.closest && e.target.closest('#dpaintRight')) {
-      hoverX = hoverY = -1; render(); return;
-    }
     const v = pointerToViewport(e);
     const p = screenToCanvas(v.x, v.y);
     const prevX = hoverX, prevY = hoverY;
@@ -620,8 +604,9 @@ function initUI() {
   });
   $('viewport').addEventListener('pointerleave', () => { hoverX = hoverY = -1; if (eng.brush) render(); });
   function endDraw() {
+    panning = false;
     if (!drawing) return;
-    drawing = false; panning = false;
+    drawing = false;
     if (eng.tool === 'brush') {
       if (grabMarquee) {
         const ax = Math.min(grabMarquee.x0, grabMarquee.x1), bx = Math.max(grabMarquee.x0, grabMarquee.x1);
@@ -710,6 +695,10 @@ function initUI() {
   document.addEventListener('dragover', e => e.preventDefault());
   document.addEventListener('drop', e => { e.preventDefault(); importImageFile(e.dataTransfer.files[0]); });
 
+  window.addEventListener('blur', () => {
+    panning = false; drawing = false; dragActive = false; grabMarquee = null;
+    spaceDown = false; shiftDown = false;
+  });
   window.addEventListener('resize', fitCanvas);
 }
 

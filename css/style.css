@@ -78,9 +78,8 @@ summary{cursor:pointer;font-weight:600;color:var(--accent2);margin-bottom:6px}
 #frameLabel,#zoomLabel{font-size:11px;color:var(--muted);padding:0 4px;white-space:nowrap}
 #toolbar label{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:3px}
 #gifDelay{width:44px;background:#252a3b;border:1px solid var(--line);border-radius:3px;padding:2px 4px}
-#viewport{flex:1;position:relative;overflow:hidden;cursor:none;
+#viewport{flex:1;position:relative;overflow:hidden;cursor:crosshair;
   background:repeating-conic-gradient(#1e2231 0% 25%, #181b27 0% 50%) 50%/16px 16px}
-#dpaintRight{cursor:default}
 #canvas,#overlay,#onionCanvas{position:absolute;image-rendering:pixelated}
 #canvas{box-shadow:0 0 0 1px #6a7192,0 8px 30px #0008}
 #onionCanvas{z-index:0;pointer-events:none}
