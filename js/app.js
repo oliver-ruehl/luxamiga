@@ -574,7 +574,7 @@ function initUI() {
 
   $('btnLoad').onclick = () => $('fileInput').click();
   $('fileInput').onchange = e => { importImageFile(e.target.files[0]); e.target.value = ''; };
-  $('btnNew').onclick = () => eng.clearFrame(eng.bk);
+  $('btnNew').onclick = () => { eng.clearFrame(eng.bk); render(); toast('Frame cleared'); };
   $('btnSaveIFF').onclick = () => {
     const bin = E.saveIFF(eng.w, eng.h, eng.current.pix, eng.pal, eng.nPlanes, eng.camg, eng.bk, null);
     download(new Blob([bin], {type:'application/octet-stream'}), 'luxamiga.iff');
@@ -747,7 +747,7 @@ function initUI() {
     if (k === '-') { eng.brushSize = Math.max(1, eng.brushSize - 1); $('brushSize').value = eng.brushSize; $('sizeOut').textContent = eng.brushSize; return; }
     if (k === '.') { eng.brush = null; eng.brushIdx = 0; eng.brushSize = 1; $('brushSel').value = '0'; $('brushSize').value = '1'; $('sizeOut').textContent = '1'; return; }
     if (K === 'G') { eng.gridOn = !eng.gridOn; $('chkGrid').checked = eng.gridOn; render(); return; }
-    if (K === 'K') { eng.clearFrame(eng.bk); return; }
+    if (K === 'K') { eng.clearFrame(eng.bk); render(); toast('Frame cleared'); return; }
     if (K === 'U') { eng.undo(); render(); return; }
     if (k === 'PageUp') { eng.frame = Math.min(eng.frames.length - 1, eng.frame + 1); render(); return; }
     if (k === 'PageDown') { eng.frame = Math.max(0, eng.frame - 1); render(); return; }
