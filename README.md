@@ -5,9 +5,15 @@ No install, no account, no server-side rendering — just open a tab and paint i
 
 Live demo: **https://tools.packologe.de/luxamiga/**
 
-![Luxamiga](https://tools.packologe.de/packologe-tools/retro-assets/tut-ench-amun.png)
+![Luxamiga editor with Tut Ench Amun](screenshots/editor.png)
 
 > A homage to *Deluxe Paint* and the iconic *Tut Ench Amun* demo image by Avril Harrison (Electronic Arts, 1986).
+
+## Screenshots
+
+| Editor | Image Converter |
+| :-- | :-- |
+| ![Luxamiga editor](screenshots/editor.png) | ![Luxamiga converter](screenshots/converter.png) |
 
 ---
 
