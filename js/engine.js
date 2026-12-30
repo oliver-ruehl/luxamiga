@@ -654,7 +654,7 @@ class Engine {
     for (let y = y0; y <= y1; y++)
       for (let x = x0; x <= x1; x++) {
         const d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2;
-        if (filled ? d <= 1 : Math.abs(d - 1) <= 2 / Math.min(rx, ry) + 0.08) {
+        if (filled ? d <= 1 : Math.abs(Math.sqrt(d) - 1) <= 0.5 / Math.min(rx, ry)) {
           if (filled && d < 0.9 && this.fillType !== 'solid') this.putFill(x, y, col, cx, cy);
           else this.stamp(x, y, col);
         }
@@ -673,26 +673,39 @@ class Engine {
       px = x; py = y;
     }
   }
+  putLine(x0, y0, x1, y1, col) {
+    const dx = Math.abs(x1 - x0), sx = x0 < x1 ? 1 : -1;
+    const dy = -Math.abs(y1 - y0), sy = y0 < y1 ? 1 : -1;
+    let err = dx + dy;
+    while (true) {
+      this.put(x0, y0, col);
+      if (x0 === x1 && y0 === y1) break;
+      const e2 = 2 * err;
+      if (e2 >= dy) { err += dy; x0 += sx; }
+      if (e2 <= dx) { err += dx; y0 += sy; }
+    }
+  }
   polygon(pts, col, filled) {
     if (pts.length < 3) return;
+    if (filled) {
+      let minY = Infinity, maxY = -Infinity;
+      for (const p of pts) { minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]); }
+      for (let y = Math.max(0, minY); y <= Math.min(this.h - 1, maxY); y++) {
+        const xs = [];
+        for (let i = 0; i < pts.length; i++) {
+          const a = pts[i], b = pts[(i + 1) % pts.length];
+          if ((a[1] <= y && b[1] > y) || (b[1] <= y && a[1] > y))
+            xs.push(a[0] + (y - a[1]) * (b[0] - a[0]) / (b[1] - a[1]));
+        }
+        xs.sort((p, q) => p - q);
+        for (let k = 0; k + 1 < xs.length; k += 2)
+          for (let x = Math.ceil(xs[k]); x <= Math.floor(xs[k+1]); x++)
+            this.putFill(x, y, col, pts[0][0], pts[0][1]);
+      }
+    }
     for (let i = 0; i < pts.length; i++) {
       const a = pts[i], b = pts[(i + 1) % pts.length];
-      this.line(a[0], a[1], b[0], b[1], col, 1);
-    }
-    if (!filled) return;
-    let minY = Infinity, maxY = -Infinity;
-    for (const p of pts) { minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]); }
-    for (let y = Math.max(0, minY); y <= Math.min(this.h - 1, maxY); y++) {
-      const xs = [];
-      for (let i = 0; i < pts.length; i++) {
-        const a = pts[i], b = pts[(i + 1) % pts.length];
-        if ((a[1] <= y && b[1] > y) || (b[1] <= y && a[1] > y))
-          xs.push(a[0] + (y - a[1]) * (b[0] - a[0]) / (b[1] - a[1]));
-      }
-      xs.sort((p, q) => p - q);
-      for (let k = 0; k + 1 < xs.length; k += 2)
-        for (let x = Math.ceil(xs[k]); x <= Math.floor(xs[k+1]); x++)
-          this.putFill(x, y, col, pts[0][0], pts[0][1]);
+      this.putLine(a[0], a[1], b[0], b[1], col);
     }
   }
   fillAt(sx, sy, col, altBgOnly) {
