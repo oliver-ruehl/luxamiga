@@ -51,6 +51,7 @@ and one-click **Open in Editor**.
 | :-- | :-- |
 | `S D V Q F R C E W B T` | Dot · Draw · Line · Curve · Fill · Rect · Circle · Ellipse · Polygon · Grab Brush · Text |
 | `Shift` + drag | Constrain line/rectangle, filled shape |
+| `Q` (Curve) | 3 clicks: start, control point, end (`Esc` cancels) |
 | `+` / `-` / `.` | Brush size / 1 px dot |
 | `[` `]` `,` | Prev / next colour / pick colour from canvas |
 | `F1 F2 F3 F6 F8` | Matte · Color · Replace · Blend · Smooth |

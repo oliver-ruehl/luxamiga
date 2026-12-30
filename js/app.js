@@ -8,7 +8,7 @@ const canvas = $('canvas'), ctx = canvas.getContext('2d');
 let zoom = 3, camX = 0, camY = 0;
 let drawing = false, rightBtn = false, panning = false;
 let dragX0 = 0, dragY0 = 0, dragX1 = 0, dragY1 = 0, dragActive = false;
-let polyPts = [], spaceDown = false, shiftDown = false;
+let polyPts = [], curvePts = [], spaceDown = false, shiftDown = false;
 let lastPanX = 0, lastPanY = 0;
 let grabMarquee = null;   /* {x0,y0,x1,y1} while dragging Grab Brush */
 let previewPlaying = false, previewTimer = null, previewIdx = 0;
@@ -68,7 +68,7 @@ function refreshTools() {
     b.dataset.tool = t.id;
     b.title = `${t.name} (${t.key})`;
     b.onclick = () => {
-      eng.tool = t.id; polyPts = []; grabMarquee = null; refreshTools(); render();
+      eng.tool = t.id; polyPts = []; cancelCurve(); grabMarquee = null; refreshTools(); render();
       if (t.id === 'brush') toast('Grab Brush: drag a rectangle to select, then click to stamp');
     };
     box.appendChild(b);
@@ -138,6 +138,17 @@ function redrawDragShape() {
   if (!eng.before) return;
   eng.current.pix.set(eng.before.pix);
   drawShape(dragX0, dragY0, dragX1, dragY1, rightBtn, eng.filled || shiftDown);
+}
+function cancelCurve() {
+  if (!curvePts.length) return;
+  if (eng.before) { eng.current.pix.set(eng.before.pix); eng.before = null; }
+  curvePts = [];
+  render();
+}
+function refreshCurveHint(message) {
+  if (!curvePts.length) eng.before = null;
+  toast(message);
+  render();
 }
 function drawOverlay() {
   const ov = ensureOverlay(), octx = ov.getContext('2d');
@@ -271,6 +282,20 @@ function startDraw(x, y, right) {
   if (eng.tool === 'dot') { eng.stamp(x, y, col); return true; }
   if (eng.tool === 'poly') {
     polyPts.push([x, y]); render();
+    return false;
+  }
+  if (eng.tool === 'curve') {
+    if (!curvePts.length) {
+      eng.begin(); curvePts = [[x, y]];
+      refreshCurveHint('Curve: click control point');
+    } else if (curvePts.length === 1) {
+      curvePts.push([x, y]);
+      refreshCurveHint('Curve: click end point (Esc cancels)');
+    } else {
+      eng.quadCurve(curvePts[0], curvePts[1], [x, y], col, 1);
+      eng.commit(); curvePts = [];
+      refreshCurveHint('Curve done');
+    }
     return false;
   }
   eng.stamp(x, y, col);
@@ -577,6 +602,13 @@ function initUI() {
     }
     const v = pointerToViewport(e);
     const p = screenToCanvas(v.x, v.y);
+    if (eng.tool === 'curve' && curvePts.length === 2 && eng.before) {
+      if (!p.inside) return;
+      eng.current.pix.set(eng.before.pix);
+      eng.quadCurve(curvePts[0], curvePts[1], [p.x, p.y], rightBtn ? eng.bk : eng.fg, 1);
+      render();
+      return;
+    }
     if (!drawing) return;
     if (!p.inside) return;
     if (dragActive) {
@@ -624,7 +656,7 @@ function initUI() {
       redrawDragShape();
     }
     dragActive = false;
-    eng.commit();
+    if (!['poly','curve','text','fill'].includes(eng.tool)) eng.commit();
     render();
   }
   $('viewport').addEventListener('pointerup', endDraw);
@@ -656,7 +688,7 @@ function initUI() {
     const map = { S:'dot', D:'draw', V:'line', Q:'curve', F:'fill', R:'rect',
                   C:'circle', E:'ellipse', W:'poly', B:'brush', T:'text' };
     if (map[K]) {
-      eng.tool = map[K]; polyPts = []; grabMarquee = null; refreshTools(); render();
+      eng.tool = map[K]; polyPts = []; cancelCurve(); grabMarquee = null; refreshTools(); render();
       if (map[K] === 'brush') toast('Grab Brush: drag a rectangle to select, then click to stamp');
       return;
     }
@@ -670,7 +702,10 @@ function initUI() {
     if (K === 'U') { eng.undo(); render(); return; }
     if (k === 'PageUp') { eng.frame = Math.min(eng.frames.length - 1, eng.frame + 1); render(); return; }
     if (k === 'PageDown') { eng.frame = Math.max(0, eng.frame - 1); render(); return; }
-    if (k === 'Escape' && polyPts.length) { polyPts = []; render(); return; }
+    if (k === 'Escape') {
+      if (curvePts.length) { cancelCurve(); toast('Curve cancelled'); return; }
+      if (polyPts.length) { polyPts = []; render(); return; }
+    }
     if (k === 'Enter' && polyPts.length >= 3) {
       eng.begin(); eng.polygon(polyPts, eng.fg, eng.filled || shiftDown); eng.commit(); polyPts = []; render(); return;
     }
@@ -691,7 +726,7 @@ function initUI() {
 
   window.addEventListener('blur', () => {
     panning = false; drawing = false; dragActive = false; grabMarquee = null;
-    spaceDown = false; shiftDown = false;
+    spaceDown = false; shiftDown = false; cancelCurve();
   });
   window.addEventListener('resize', fitCanvas);
 }

@@ -661,6 +661,18 @@ class Engine {
       }
   }
   circle(cx, cy, r, col, filled) { this.ellipse(cx, cy, r, r, col, filled); }
+  quadCurve(p0, p1, p2, col, step) {
+    const len = Math.hypot(p1[0]-p0[0], p1[1]-p0[1]) + Math.hypot(p2[0]-p1[0], p2[1]-p1[1]);
+    const n = Math.max(8, Math.ceil(len * 2));
+    let px = p0[0], py = p0[1];
+    for (let i = 1; i <= n; i++) {
+      const t = i / n, u = 1 - t;
+      const x = Math.round(u*u*p0[0] + 2*u*t*p1[0] + t*t*p2[0]);
+      const y = Math.round(u*u*p0[1] + 2*u*t*p1[1] + t*t*p2[1]);
+      this.line(px, py, x, y, col, step || 1);
+      px = x; py = y;
+    }
+  }
   polygon(pts, col, filled) {
     if (pts.length < 3) return;
     for (let i = 0; i < pts.length; i++) {
