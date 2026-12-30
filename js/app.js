@@ -208,6 +208,21 @@ function drawOverlay() {
     octx.strokeRect(ox, oy, b.w, b.h);
   }
   octx.restore();
+  /* Pixel-accurate Deluxe Paint crosshair in screen pixels (constant size at any zoom) */
+  if (hoverX >= 0 && hoverY >= 0) {
+    const px = camX + (hoverX + 0.5) * zoom * aspectX();
+    const py = camY + (hoverY + 0.5) * zoom;
+    const gap = 4, arm = Math.max(12, Math.min(22, zoom * 3));
+    for (const [color, width] of [['#000', 3], ['#fff', 1]]) {
+      octx.strokeStyle = color; octx.lineWidth = width;
+      for (const [dx, dy] of [[-1,0],[1,0],[0,-1],[0,1]]) {
+        octx.beginPath();
+        octx.moveTo(px + dx * gap, py + dy * gap);
+        octx.lineTo(px + dx * arm, py + dy * arm);
+        octx.stroke();
+      }
+    }
+  }
   /* Onion skin: previous frame at 50% under the canvas is drawn via CSS instead */
   updateOnion();
 }
@@ -241,6 +256,13 @@ function screenToCanvas(sx, sy) {
   const x = Math.floor((sx - camX) / (zoom * aspectX()));
   const y = Math.floor((sy - camY) / zoom);
   return { x, y, inside: x >= 0 && x < eng.w && y >= 0 && y < eng.h };
+}
+function screenToCanvasFloat(sx, sy) {
+  return { x: (sx - camX) / (zoom * aspectX()), y: (sy - camY) / zoom };
+}
+function pointerToViewport(e) {
+  const r = $('viewport').getBoundingClientRect();
+  return { x: e.clientX - r.left, y: e.clientY - r.top };
 }
 function drawShape(x0, y0, x1, y1, right, filled) {
   const col = right ? eng.bk : eng.fg;
@@ -556,8 +578,8 @@ function initUI() {
       $('viewport').setPointerCapture(e.pointerId); return;
     }
     if (e.button !== 0 && e.button !== 2) return;
-    const p = screenToCanvas(e.clientX - $('viewport').getBoundingClientRect().left,
-                             e.clientY - $('viewport').getBoundingClientRect().top);
+    const v = pointerToViewport(e);
+    const p = screenToCanvas(v.x, v.y);
     if (!p.inside) return;
     rightBtn = e.button === 2;
     drawing = true;
@@ -570,10 +592,14 @@ function initUI() {
       camX += e.clientX - lastPanX; camY += e.clientY - lastPanY;
       lastPanX = e.clientX; lastPanY = e.clientY; render(); return;
     }
-    const p = screenToCanvas(e.clientX - $('viewport').getBoundingClientRect().left,
-                             e.clientY - $('viewport').getBoundingClientRect().top);
+    if (e.target.closest && e.target.closest('#dpaintRight')) {
+      hoverX = hoverY = -1; render(); return;
+    }
+    const v = pointerToViewport(e);
+    const p = screenToCanvas(v.x, v.y);
+    const prevX = hoverX, prevY = hoverY;
     hoverX = p.inside ? p.x : -1; hoverY = p.inside ? p.y : -1;
-    if (!drawing) { if (eng.brush) render(); return; }
+    if (!drawing) { if (hoverX !== prevX || hoverY !== prevY || eng.brush) render(); return; }
     if (!p.inside) return;
     if (dragActive) {
       let x = p.x, y = p.y;
@@ -626,12 +652,11 @@ function initUI() {
   $('viewport').addEventListener('pointercancel', endDraw);
   $('viewport').addEventListener('wheel', e => {
     e.preventDefault();
-    const r = $('viewport').getBoundingClientRect();
-    const mx = e.clientX - r.left, my = e.clientY - r.top;
-    const before = screenToCanvas(mx, my);
+    const v = pointerToViewport(e);
+    const before = screenToCanvasFloat(v.x, v.y);
     zoom = Math.max(0.5, Math.min(16, zoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15)));
-    camX = Math.round(mx - before.x * zoom * aspectX());
-    camY = Math.round(my - before.y * zoom);
+    camX = Math.round(v.x - before.x * zoom * aspectX());
+    camY = Math.round(v.y - before.y * zoom);
     render();
   }, { passive: false });
 
@@ -671,7 +696,8 @@ function initUI() {
       eng.begin(); eng.polygon(polyPts, eng.fg, shiftDown); eng.commit(); polyPts = []; render(); return;
     }
     if (k === ',') {
-      const p = screenToCanvas(e.clientX, e.clientY);
+      const v = pointerToViewport(e);
+      const p = screenToCanvas(v.x, v.y);
       if (p.inside) { eng.fg = eng.current.pix[p.y * eng.w + p.x]; refreshPalette(); }
       return;
     }
