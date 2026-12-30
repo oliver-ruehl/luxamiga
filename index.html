@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Luxamiga — Amiga Pixel Studio</title>
 <link rel="stylesheet" href="css/style.css?v=2">
+<link rel="stylesheet" href="css/dpaint.css?v=1">
 </head>
 <body>
 <div id="app">
@@ -128,6 +129,7 @@
       <button id="btnUndo" title="Undo (Ctrl+Z)">Undo</button>
       <button id="btnRedo" title="Redo (Ctrl+Y)">Redo</button>
       <button id="btnFit" title="Fit to viewport">Fit</button>
+      <button class="skin-toggle" type="button" aria-pressed="false" title="Toggle Deluxe Paint / Modern interface">DPaint Skin</button>
     </div>
     <div id="viewport"><canvas id="canvas" width="320" height="200"></canvas></div>
   </main>
@@ -151,5 +153,6 @@
 <script src="js/engine.js?v=3"></script>
 <script src="js/app.js?v=5"></script>
 <script src="js/donate.js?v=1"></script>
+<script src="js/skin.js?v=1"></script>
 </body>
 </html>
