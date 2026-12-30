@@ -48,6 +48,13 @@ and one-click **Open in Editor**.
 - **My Saves** dropdown lists the IDs created in this browser (stored in `localStorage`) for
   one-click reload; **Server Load** restores the URL's ID (or your most recent save, with a
   fallback to the legacy `luxamiga.iff` slot).
+- **Owner tokens per browser**: a random token in `localStorage` is hashed (`SHA-256`) into
+  `owner_hash` in the share JSON. Only its creator can overwrite or delete that saved ID
+  (**Delete Save** button); public `?id=` links remain readable by anyone.
+- **Live Paint**: click **Live Paint** (or open `?room=<8hex>`) to paint together in real time.
+  A dependency-free Node WebSocket server (`collab/server.js` on `tools.packologe.de/ws`)
+  holds the authoritative 320×200 indexed buffer, syncs pixel deltas, palette changes and
+  live peer cursors, and snapshots each room to `data/live/<room>.bin`.
 - Explicit **Save IFF**, **Save PNG**, **Save GIF**, **Server Save** and **Share Link** buttons.
 
 ## Quick keys

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Luxamiga — Amiga Pixel Studio</title>
-<link rel="stylesheet" href="css/style.css?v=9">
+<link rel="stylesheet" href="css/style.css?v=10">
 </head>
 <body>
 <div id="app">
@@ -45,10 +45,12 @@
       <button id="btnServerLoad" title="Load from server">Server Load</button>
       <button id="btnServerSave" title="Save to server with its own ID (Ctrl+S)">Server Save</button>
     </div>
-    <div class="row"><select id="saveList" title="Your saved artworks"><option value="">My Saves…</option></select></div>
+    <div class="row"><select id="saveList" title="Your saved artworks"><option value="">My Saves…</option></select> <button id="btnDeleteSave" title="Delete selected save (only your own)">Delete Save</button></div>
     <div class="row btn-row">
       <button id="btnShare" title="Create a shareable link for the current animation">Share Link</button>
+      <button id="btnLive" title="Paint together in real time (creates/joins a room link)">Live Paint</button>
     </div>
+    <div id="liveStatus" class="live-status" hidden></div>
     <p id="status" class="status">Ready</p>
 
     <details open>
@@ -161,7 +163,8 @@
 
 <script src="js/palettes.js?v=4"></script>
 <script src="js/engine.js?v=8"></script>
-<script src="js/app.js?v=36"></script>
+<script src="js/collab.js?v=1"></script>
+<script src="js/app.js?v=37"></script>
 <script src="js/donate.js?v=1"></script>
 </body>
 </html>
