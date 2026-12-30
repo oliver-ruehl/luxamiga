@@ -41,6 +41,7 @@ function refreshPalette() {
   const box = $('palette');
   box.innerHTML = '';
   const n = 1 << eng.nPlanes;
+  box.style.gridTemplateColumns = `repeat(${n > 32 ? 16 : 8}, 1fr)`;
   for (let i = 0; i < n; i++) {
     const b = document.createElement('button');
     b.className = 'cswatch' + (i === eng.fg ? ' fg' : '') + (i === eng.bk ? ' bk' : '');
@@ -484,7 +485,7 @@ function initUI() {
   $('paletteSel').onchange = () => {
     const p = D.PALETTES.find(x => x.name === $('paletteSel').value) || D.PALETTES[0];
     eng.paletteIdx = D.PALETTES.indexOf(p);
-    eng.setPalette(p.rgb.slice(0, 1 << eng.nPlanes), eng.nPlanes);
+    eng.setPalette(p.rgb, eng.nPlanes);
     refreshPalette(); render();
   };
   $('numColors').onchange = () => {

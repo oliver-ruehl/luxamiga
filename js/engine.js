@@ -266,7 +266,7 @@ function loadIFF(buf) {
       const q = v => Math.min(255, v * 17);
       hamPal8.push(i < 16 ? c : [q((i >> 4) & 15), q((i >> 2) & 3), q(i & 3)]);
     }
-    const pal256 = D.AMIGA256();
+    const pal256 = D.AMIGA256;
     let r = 0, g = 0, b = 0;
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
