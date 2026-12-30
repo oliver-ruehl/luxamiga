@@ -75,6 +75,7 @@ function refreshTools() {
     box.appendChild(b);
   }
   $('chkAspect').checked = eng.aspect;
+  $('chkFilled').checked = eng.filled;
   $('chkGrid').checked = eng.gridOn;
   $('chkOnion').checked = eng.onion;
   $('brushSel').value = eng.brush ? 'custom' : String(eng.brushIdx);
@@ -253,6 +254,7 @@ function pointerToViewport(e) {
   return { x: e.clientX - r.left, y: e.clientY - r.top };
 }
 function drawShape(x0, y0, x1, y1, right, filled) {
+  filled = filled || eng.filled;
   const col = right ? eng.bk : eng.fg;
   if (eng.tool === 'line') {
     let ex = x1, ey = y1;
@@ -515,7 +517,19 @@ function initUI() {
   };
   $('brushSize').oninput = () => { eng.brushSize = parseInt($('brushSize').value, 10); $('sizeOut').textContent = eng.brushSize; };
   $('lineStep').oninput = () => { $('stepOut').textContent = $('lineStep').value; };
-  $('fillSel').onchange = () => { eng.fillType = $('fillSel').value; };
+  $('fillSel').onchange = () => {
+    eng.fillType = $('fillSel').value;
+    if (eng.fillType === 'pattern' && D.PATTERNS[eng.pattern].every(v => v === 0)) {
+      eng.pattern = 1;
+      refreshPatterns();
+    }
+    if (eng.fillType !== 'solid' && !eng.filled) {
+      eng.filled = true;
+      $('chkFilled').checked = true;
+    }
+    toast('Fill: ' + $('fillSel').selectedOptions[0].textContent);
+  };
+  $('chkFilled').onchange = () => { eng.filled = $('chkFilled').checked; };
   $('modeSel').onchange = () => { eng.drawMode = $('modeSel').value; };
   $('symmSel').onchange = () => { eng.symmetry = $('symmSel').value; };
   $('chkAspect').onchange = e => { eng.aspect = e.target.checked; fitCanvas(); };
@@ -633,7 +647,7 @@ function initUI() {
       grabMarquee = null; dragActive = false; render(); return;
     }
     if (dragActive && ['line','rect','circle','ellipse'].includes(eng.tool)) {
-      const filled = eng.tool !== 'line' && (shiftDown || false);
+      const filled = eng.tool !== 'line' && (eng.filled || shiftDown);
       drawShape(dragX0, dragY0, dragX1, dragY1, rightBtn, filled);
     }
     dragActive = false;
@@ -685,7 +699,7 @@ function initUI() {
     if (k === 'PageDown') { eng.frame = Math.max(0, eng.frame - 1); render(); return; }
     if (k === 'Escape' && polyPts.length) { polyPts = []; render(); return; }
     if (k === 'Enter' && polyPts.length >= 3) {
-      eng.begin(); eng.polygon(polyPts, eng.fg, shiftDown); eng.commit(); polyPts = []; render(); return;
+      eng.begin(); eng.polygon(polyPts, eng.fg, eng.filled || shiftDown); eng.commit(); polyPts = []; render(); return;
     }
     if (k === ',') {
       const v = pointerToViewport(e);

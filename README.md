@@ -40,6 +40,7 @@ Converter: `https://tools.packologe.de/luxamiga/convert.html`
 | :-- | :-- |
 | S / D / V / Q / F | Dot / Draw / Line / Curve / Fill |
 | R / C / E / W / B / T | Rectangle / Circle / Ellipse / Polygon / Brush / Text |
+| Filled shapes checkbox | Fill interiors of rectangle/circle/ellipse/polygon (auto-enabled for pattern/gradient fills) |
 | Shift + drag | Constrain line/rectangle, filled shape |
 | `+` / `-` / `.` | Brush size / 1px dot |
 | `[` / `]` / `,` | Prev / next colour / pick colour from canvas |

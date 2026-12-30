@@ -467,6 +467,7 @@ class Engine {
     this.brushSize = 1;
     this.pattern = 0;           /* fill pattern index */
     this.fillType = 'solid';    /* solid | pattern | gradient-circular | gradient-linear | gradient-vertical */
+    this.filled = false;        /* fill interiors of rect/circle/ellipse/polygon */
     this.fillStart = 1; this.fillEnd = 0;
     this.drawMode = 'color';    /* color | matte | repl | blend | smooth */
     this.symmetry = 'none';     /* none | mirrorX | mirrorY | tile | quad */
@@ -552,6 +553,30 @@ class Engine {
     this.commit();
   }
   /* ---- Drawing ---- */
+  fillColor(x, y, col, sx, sy) {
+    if (this.fillType === 'pattern') {
+      const pat = D.PATTERNS[this.pattern] || D.PATTERNS[0];
+      const on = (pat[y % 8] >> (7 - (x % 8))) & 1;
+      const c0 = col === this.bk ? this.fg : this.bk;
+      return on ? col : c0;
+    }
+    if (this.fillType.startsWith('gradient')) {
+      const maxC = (1 << this.nPlanes) - 1;
+      let t;
+      if (this.fillType === 'gradient-circular') {
+        t = Math.min(1, Math.hypot(x - sx, y - sy) / Math.max(1, Math.hypot(this.w, this.h) / 3));
+      } else if (this.fillType === 'gradient-vertical') {
+        t = y / Math.max(1, this.h - 1);
+      } else {
+        t = (x / Math.max(1, this.w - 1) + y / Math.max(1, this.h - 1)) / 2;
+      }
+      return Math.max(0, Math.min(maxC, this.fillStart + Math.round(t * (this.fillEnd - this.fillStart))));
+    }
+    return col;
+  }
+  putFill(x, y, col, sx, sy) {
+    this.put(x, y, this.fillColor(x, y, col, sx, sy));
+  }
   put(x, y, col) {
     const f = this.current;
     if (x < 0 || x >= f.w || y < 0 || y >= f.h) return;
@@ -616,8 +641,12 @@ class Engine {
     const ax = Math.min(x0, x1), bx = Math.max(x0, x1);
     const ay = Math.min(y0, y1), by = Math.max(y0, y1);
     for (let y = ay; y <= by; y++)
-      for (let x = ax; x <= bx; x++)
-        if (filled || x === ax || x === bx || y === ay || y === by) this.stamp(x, y, col);
+      for (let x = ax; x <= bx; x++) {
+        if (!filled && x !== ax && x !== bx && y !== ay && y !== by) continue;
+        if (filled && x !== ax && x !== bx && y !== ay && y !== by && this.fillType !== 'solid')
+          this.putFill(x, y, col, x0, y0);
+        else this.stamp(x, y, col);
+      }
   }
   ellipse(cx, cy, rx, ry, col, filled) {
     rx = Math.max(1, rx); ry = Math.max(1, ry);
@@ -625,8 +654,10 @@ class Engine {
     for (let y = y0; y <= y1; y++)
       for (let x = x0; x <= x1; x++) {
         const d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2;
-        if (filled ? d <= 1 : Math.abs(d - 1) <= 2 / Math.min(rx, ry) + 0.08)
-          this.stamp(x, y, col);
+        if (filled ? d <= 1 : Math.abs(d - 1) <= 2 / Math.min(rx, ry) + 0.08) {
+          if (filled && d < 0.9 && this.fillType !== 'solid') this.putFill(x, y, col, cx, cy);
+          else this.stamp(x, y, col);
+        }
       }
   }
   circle(cx, cy, r, col, filled) { this.ellipse(cx, cy, r, r, col, filled); }
@@ -649,18 +680,17 @@ class Engine {
       xs.sort((p, q) => p - q);
       for (let k = 0; k + 1 < xs.length; k += 2)
         for (let x = Math.ceil(xs[k]); x <= Math.floor(xs[k+1]); x++)
-          this.put(x, y, col);
+          this.putFill(x, y, col, pts[0][0], pts[0][1]);
     }
   }
   fillAt(sx, sy, col, altBgOnly) {
     const f = this.current;
     if (sx < 0 || sx >= f.w || sy < 0 || sy >= f.h) return;
     const target = f.pix[sy * f.w + sx];
-    if (target === col && this.fillType === 'solid') return;
-    const pat = D.PATTERNS[this.pattern] || D.PATTERNS[0];
+    const nonSolid = this.fillType !== 'solid';
+    if (target === col && !nonSolid) return;
     const done = new Uint8Array(f.w * f.h);
     const stack = [sy * f.w + sx];
-    const maxC = (1 << this.nPlanes) - 1;
     while (stack.length) {
       const i = stack.pop();
       if (done[i]) continue;
@@ -668,26 +698,11 @@ class Engine {
       const x = i % f.w, y = (i / f.w) | 0;
       const cur = f.pix[i];
       if (cur !== target && !(altBgOnly && cur === this.fg)) continue;
-      let c = col;
-      if (this.fillType === 'pattern') {
-        c = ((pat[y % 8] >> (7 - (x % 8))) & 1) ? this.fg : this.bk;
-      } else if (this.fillType.startsWith('gradient')) {
-        let t;
-        if (this.fillType === 'gradient-circular') {
-          t = Math.min(1, Math.hypot(x - sx, y - sy) / Math.max(1, Math.hypot(f.w, f.h) / 3));
-        } else if (this.fillType === 'gradient-vertical') {
-          t = y / Math.max(1, f.h - 1);
-        } else {
-          t = (x / Math.max(1, f.w - 1) + y / Math.max(1, f.h - 1)) / 2;
-        }
-        c = this.fillStart + Math.round(t * (this.fillEnd - this.fillStart));
-        c = Math.max(0, Math.min(maxC, c));
-      }
-      f.pix[i] = c;
-      if (x > 0) stack.push(i - 1);
-      if (x < f.w - 1) stack.push(i + 1);
-      if (y > 0) stack.push(i - f.w);
-      if (y < f.h - 1) stack.push(i + f.w);
+      f.pix[i] = this.fillColor(x, y, col, sx, sy);
+      if (x > 0 && !done[i - 1]) stack.push(i - 1);
+      if (x < f.w - 1 && !done[i + 1]) stack.push(i + 1);
+      if (y > 0 && !done[i - f.w]) stack.push(i - f.w);
+      if (y < f.h - 1 && !done[i + f.w]) stack.push(i + f.w);
     }
   }
   grabBrush(x0, y0, x1, y1) {
