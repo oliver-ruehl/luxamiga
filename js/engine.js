@@ -465,6 +465,7 @@ class Engine {
     this.brush = null;          /* {w,h,bits} custom brush, else built-in */
     this.brushIdx = 0;          /* built-in brush index */
     this.brushSize = 1;
+    this.sizeBrush = false;   /* true when Size slider drives a generated brush */
     this.pattern = 0;           /* fill pattern index */
     this.fillType = 'solid';    /* solid | pattern | gradient-circular | gradient-linear | gradient-vertical */
     this.filled = false;        /* fill interiors of rect/circle/ellipse/polygon */
@@ -605,6 +606,17 @@ class Engine {
     else if (s === 'tile') { set((x + f.w/2) | 0, y); set(x, (y + f.h/2) | 0); set((x + f.w/2) | 0, (y + f.h/2) | 0); }
   }
   stamp(x, y, col) {
+    if (this.sizeBrush && this.brushSize > 1) {
+      /* Generated brush whose width/height comes from the Size slider */
+      const s = this.brushSize, r = s >> 1;
+      for (let dy = 0; dy < s; dy++) {
+        for (let dx = 0; dx < s; dx++) {
+          if (s > 2 && (dx - r) * (dx - r) + (dy - r) * (dy - r) > r * r + r) continue;
+          this.put(x - r + dx, y - r + dy, col);
+        }
+      }
+      return;
+    }
     let b = this.brush || D.BRUSHES[this.brushIdx] || D.BRUSHES[0];
     if (this.brush && this.brushSize > 1) {
       /* Scale custom brush */

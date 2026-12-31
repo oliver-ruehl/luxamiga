@@ -78,7 +78,7 @@ function refreshTools() {
   $('chkFilled').checked = eng.filled;
   $('chkGrid').checked = eng.gridOn;
   $('chkOnion').checked = eng.onion;
-  $('brushSel').value = eng.brush ? 'custom' : String(eng.brushIdx);
+  $('brushSel').value = eng.sizeBrush ? 'size' : (eng.brush ? 'custom' : String(eng.brushIdx));
   $('brushSize').value = eng.brushSize; $('sizeOut').textContent = eng.brushSize;
   $('lineStep').value = 1; $('stepOut').textContent = 1;
   $('fillSel').value = eng.fillType; $('modeSel').value = eng.drawMode;
@@ -586,6 +586,7 @@ function initUI() {
   for (const p of D.PALETTES) $('paletteSel').add(new Option(p.name, p.name));
   for (const m of D.SCREEN_MODES) $('screenSel').add(new Option(m.name, m.name));
   for (let i = 0; i < D.BRUSHES.length; i++) $('brushSel').add(new Option(D.BRUSHES[i].name, String(i)));
+  $('brushSel').add(new Option('Custom size', 'size'));
   $('brushSel').add(new Option('Custom (grabbed)', 'custom'));
   $('screenSel').onchange = () => {
     const m = D.SCREEN_MODES.find(s => s.name === $('screenSel').value);
@@ -619,11 +620,24 @@ function initUI() {
     refreshPalette(); render();
   };
   $('brushSel').onchange = () => {
-    if ($('brushSel').value === 'custom') { if (eng.brush) eng.brushIdx = -1; }
-    else { eng.brush = null; eng.brushIdx = parseInt($('brushSel').value, 10); }
+    const v = $('brushSel').value;
+    if (v === 'custom') {
+      eng.sizeBrush = false;
+      if (eng.brush) eng.brushIdx = -1;
+    } else if (v === 'size') {
+      eng.sizeBrush = true; eng.brush = null; eng.brushIdx = -1;
+    } else {
+      eng.brush = null; eng.brushIdx = parseInt(v, 10); eng.sizeBrush = false;
+      eng.brushSize = 1; $('brushSize').value = '1'; $('sizeOut').textContent = '1';
+    }
     render();
   };
-  $('brushSize').oninput = () => { eng.brushSize = parseInt($('brushSize').value, 10); $('sizeOut').textContent = eng.brushSize; };
+  $('brushSize').oninput = () => {
+    eng.brushSize = parseInt($('brushSize').value, 10);
+    $('sizeOut').textContent = eng.brushSize;
+    eng.sizeBrush = true; eng.brush = null; eng.brushIdx = -1;
+    $('brushSel').value = 'size';
+  };
   $('lineStep').oninput = () => { $('stepOut').textContent = $('lineStep').value; };
   $('fillSel').onchange = () => {
     eng.fillType = $('fillSel').value;
@@ -784,6 +798,7 @@ function initUI() {
         const ay = Math.min(grabMarquee.y0, grabMarquee.y1), by = Math.max(grabMarquee.y0, grabMarquee.y1);
         if (bx - ax >= 1 || by - ay >= 1) {
           const b = eng.grabBrush(ax, ay, bx, by);
+          eng.sizeBrush = false;
           eng.brushSize = 1; $('brushSize').value = '1'; $('sizeOut').textContent = '1';
           $('brushSel').value = 'custom';
           toast(`Brush grabbed: ${b.w}×${b.h} — click or paint to stamp`);
@@ -838,9 +853,13 @@ function initUI() {
     }
     if (k === '[') { eng.fg = (eng.fg + eng.pal.length - 1) % eng.pal.length; refreshPalette(); return; }
     if (k === ']') { eng.fg = (eng.fg + 1) % eng.pal.length; refreshPalette(); return; }
-    if (k === '+' || k === '=') { eng.brushSize = Math.min(16, eng.brushSize + 1); $('brushSize').value = eng.brushSize; $('sizeOut').textContent = eng.brushSize; return; }
-    if (k === '-') { eng.brushSize = Math.max(1, eng.brushSize - 1); $('brushSize').value = eng.brushSize; $('sizeOut').textContent = eng.brushSize; return; }
-    if (k === '.') { eng.brush = null; eng.brushIdx = 0; eng.brushSize = 1; $('brushSel').value = '0'; $('brushSize').value = '1'; $('sizeOut').textContent = '1'; return; }
+    if (k === '+' || k === '=' || k === '-') {
+      eng.brushSize = Math.max(1, Math.min(16, eng.brushSize + (k === '-' ? -1 : 1)));
+      $('brushSize').value = eng.brushSize; $('sizeOut').textContent = eng.brushSize;
+      eng.sizeBrush = true; eng.brush = null; eng.brushIdx = -1; $('brushSel').value = 'size';
+      return;
+    }
+    if (k === '.') { eng.brush = null; eng.brushIdx = 0; eng.sizeBrush = false; eng.brushSize = 1; $('brushSel').value = '0'; $('brushSize').value = '1'; $('sizeOut').textContent = '1'; return; }
     if (K === 'G') { eng.gridOn = !eng.gridOn; $('chkGrid').checked = eng.gridOn; render(); return; }
     if (K === 'K') { eng.clearFrame(eng.bk); render(); toast('Frame cleared'); return; }
     if (K === 'U') { eng.undo(); render(); return; }
